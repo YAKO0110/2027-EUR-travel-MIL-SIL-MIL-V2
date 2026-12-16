@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>2027 義大利南部・阿瑪菲・西西里島 16 日行程規劃 (6人團)</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
     :root {
       --navy: #1B365D;
@@ -747,6 +749,176 @@
       .summary-grid { grid-template-columns: 1fr; }
       th, td { padding: 8px 10px; font-size: 0.8rem; }
     }
+
+    /* Interactive Map Mode Styles */
+    .map-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .map-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .map-canvas-card {
+      background: #E8F2F8;
+      border: 1px solid #C5D9E8;
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.96);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      margin-bottom: 10px;
+      border: 1px solid #D5E3EE;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .legend-line {
+      width: 20px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    #realGoogleStyleMap {
+      width: 100%;
+      height: 610px;
+      border-radius: 10px;
+      z-index: 1;
+      border: 1px solid #CBD5E1;
+    }
+
+    @media (max-width: 640px) {
+      #realGoogleStyleMap {
+        height: 440px;
+      }
+    }
+
+    #schematicSvgWrapper {
+      width: 100%;
+      height: 610px;
+      background: linear-gradient(180deg, #E3EFF8 0%, #D4E6F4 100%);
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    @media (max-width: 640px) {
+      #schematicSvgWrapper {
+        height: 440px;
+      }
+    }
+
+    .svg-stop-node {
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .svg-stop-node:hover circle.node-dot {
+      r: 12;
+    }
+
+    /* Google Maps 風格圓形數字標記 */
+    .gmap-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 12px;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease;
+    }
+    .gmap-pin:hover, .gmap-pin.active {
+      transform: scale(1.22);
+      box-shadow: 0 0 0 4px rgba(200, 90, 50, 0.35), 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+    .gmap-pin.stay { background-color: #EA4335; }
+    .gmap-pin.visit { background-color: #1B365D; }
+
+    .gmap-tooltip {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 12px;
+      color: #1B365D;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      padding: 2px 7px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+
+    .map-detail-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .route-step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 380px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .route-step-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #FAF8F5;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .route-step-btn:hover {
+      background: #F2ECE3;
+    }
+
+    .route-step-btn.active {
+      background: var(--terracotta-soft);
+      border-color: var(--terracotta);
+    }
   </style>
 </head>
 <body>
@@ -809,6 +981,7 @@
   <nav class="nav-tabs no-print">
     <div class="container nav-tabs-inner">
       <button class="tab-btn active" data-tab="quick" onclick="switchTab('quick', this)">📋 每日住宿及交通簡介（簡易版）</button>
+      <button class="tab-btn" data-tab="map" onclick="switchTab('map', this)">🗺️ 路線與景點地圖模式</button>
       <button class="tab-btn" data-tab="itinerary" onclick="switchTab('itinerary', this)">🗓️ 完整行程與動線檢核</button>
       <button class="tab-btn" data-tab="hotels" onclick="switchTab('hotels', this)">🏨 住宿管理與改期表</button>
       <button class="tab-btn" data-tab="transport" onclick="switchTab('transport', this)">✈️ 航班與跨區交通預算</button>
@@ -837,6 +1010,55 @@
       </div>
 
       <div class="summary-grid" id="quickSummaryContainer"></div>
+    </section>
+
+    <!-- ================= 地圖模式分頁：義大利與西西里相對位置路線圖 ================= -->
+    <section id="tab-map" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <div class="section-title">🗺️ 義大利南部・阿瑪菲・西西里島相對位置與移動路線圖</div>
+          <p style="font-size:0.84rem; color:var(--text-muted); margin-top:3px;">點擊地圖上的城市圓點或右側路線站點，即可檢視該站相對位置、停留日期、交通接駁與住宿安排</p>
+        </div>
+        <div class="filter-pills no-print" style="margin-bottom:0;">
+          <button class="pill active" onclick="filterMapRegion('all', this)">🇮🇹 全境總覽（米蘭＋南義＋西西里）</button>
+          <button class="pill" onclick="filterMapRegion('south', this)">🔍 放大聚焦：南義—阿瑪菲—西西里核心圈</button>
+        </div>
+      </div>
+
+      <div class="map-layout">
+        <!-- 左側互動真實街道地圖 -->
+        <div class="map-canvas-card">
+          <div class="map-legend">
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <span class="legend-item"><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#EA4335;"></span>過夜住宿點</span>
+              <span class="legend-item"><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#1B365D;"></span>當日遊覽／轉機</span>
+              <span class="legend-item"><span class="legend-line" style="background:#0284C7;"></span>✈️ 航班</span>
+              <span class="legend-item"><span class="legend-line" style="background:#EA4335;"></span>🚐 陸路</span>
+              <span class="legend-item"><span class="legend-line" style="background:#0D9488;"></span>⛴️ 渡輪</span>
+              <span class="legend-item"><span class="legend-line" style="background:#7C3AED;"></span>🚆 夜車渡輪</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-secondary btn-sm" id="btnMapStyleStreet" style="background:var(--navy);color:#fff;" onclick="switchMapTile('street')">🌍 真實街道圖</button>
+              <button class="btn btn-secondary btn-sm" id="btnMapStyleTerrain" onclick="switchMapTile('terrain')">⛰️ 真實地形圖</button>
+              <button class="btn btn-secondary btn-sm" id="btnMapStyleSchematic" onclick="switchMapTile('schematic')">🧭 簡易示意圖</button>
+            </div>
+          </div>
+          <div id="realGoogleStyleMap"></div>
+          <div id="schematicSvgWrapper"></div>
+        </div>
+
+        <!-- 右側站點詳情與路線清單 -->
+        <div class="map-detail-panel">
+          <div id="mapSelectedCard"></div>
+          <div>
+            <div style="font-size:0.88rem; font-weight:800; color:var(--navy); margin-bottom:8px; display:flex; justify-content:space-between;">
+              <span>📍 依移動順序點選站點（1 → 14）</span>
+              <span style="font-weight:500; color:var(--text-muted); font-size:0.78rem;">順時針由北往南不走回頭路</span>
+            </div>
+            <div class="route-step-list" id="mapRouteList"></div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ================= 分頁一：每日詳細行程 ================= -->
@@ -1267,7 +1489,133 @@
     let appData = loadData();
     let currentFilter = 'all';
     let quickFilter = 'all';
+    let mapRegionMode = 'all';
+    let selectedStopId = 'stop4';
     let editingTarget = null;
+    let leafletMap = null;
+    let leafletMarkers = {};
+    let currentTileLayer = null;
+    let currentMapMode = 'street';
+
+    // 義大利境內站點真實經緯度 (lat, lng) 與簡易示意圖相對座標 (x, y)
+    const MAP_STOPS = [
+      {
+        id: 'stop1', seq: 1, name: '米蘭 MXP', en: 'Milan Malpensa', lat: 45.6301, lng: 8.7255, x: 155, y: 82,
+        days: 'D3 (6/13) 轉機', dayNum: 3, region: 'north', stay: false,
+        transportToNext: '✈️ 瑞安航空 FR 278 直飛巴里（1h40m）',
+        desc: '由哥本哈根飛抵米蘭 MXP 後，晚間轉乘瑞安航空飛往南義普利亞首府巴里。',
+        hotelRef: '過境轉機點'
+      },
+      {
+        id: 'stop2', seq: 2, name: '巴里 Bari', en: 'Puglia Base', lat: 41.1171, lng: 16.8719, x: 405, y: 295,
+        days: 'D3–D4 (6/13–6/15 住2晚)', dayNum: 4, region: 'south', stay: true,
+        transportToNext: '🚐 6人包車往返雙鎮一日遊（單程約 35m）',
+        desc: '普利亞大區基地！6 件大行李全留巴里公寓，輕裝出發一日遊。',
+        hotelRef: 'Enea Luxury Apartments（需改期為 2 晚）'
+      },
+      {
+        id: 'stop3', seq: 3, name: '波利尼亞諾', en: 'Polignano a Mare', lat: 40.9961, lng: 17.2181, x: 448, y: 312,
+        days: 'D4 上午 (6/14)', dayNum: 4, region: 'south', stay: false,
+        transportToNext: '🚐 6人包車向內陸前往蘑菇村（約 35m）',
+        desc: '位於巴里東南方亞得里亞海懸崖上，以 Lama Monachile 峽灣海灘與白牆老城聞名。',
+        hotelRef: '當日往返（宿巴里）'
+      },
+      {
+        id: 'stop4', seq: 4, name: '阿爾貝羅貝洛', en: 'Alberobello', lat: 40.7864, lng: 17.2409, x: 454, y: 344,
+        days: 'D4 下午 (6/14)', dayNum: 4, region: 'south', stay: false,
+        transportToNext: '🚐 傍晚包車返回巴里，隔日前往馬泰拉',
+        desc: '世界文化遺產 Trulli 圓錐石頂蘑菇屋聚落，位於普利亞丘陵地帶。',
+        hotelRef: '當日往返（宿巴里）'
+      },
+      {
+        id: 'stop5', seq: 5, name: '馬泰拉 Matera', en: 'Sassi di Matera', lat: 40.6663, lng: 16.6043, x: 386, y: 356,
+        days: 'D5 (6/15–6/16 住1晚)', dayNum: 5, region: 'south', stay: true,
+        transportToNext: '🚌 Miccolis/MarinoBus 直達巴士赴那不勒斯（約 3.5–4h）',
+        desc: '跨越巴西利卡塔大區邊界，千年石灰岩洞穴石窟古城，日落與萬家燈火夜景絕美。',
+        hotelRef: 'Al Primo Vico（需改期為 6/15–6/16 1 晚）'
+      },
+      {
+        id: 'stop6', seq: 6, name: '那不勒斯 Napoli', en: 'Naples', lat: 40.8518, lng: 14.2681, x: 266, y: 326,
+        days: 'D6 (6/16–6/17 住1晚)', dayNum: 6, region: 'south', stay: true,
+        transportToNext: '🚆 Circumvesuviana 私鐵南下龐貝（約 35m）',
+        desc: '西岸坎帕尼亞首府，下午漫步歷史老城區、新堡、拱廊街並享用正宗窯烤披薩。',
+        hotelRef: '那不勒斯車站/老城飯店（待訂 6/16–6/17）'
+      },
+      {
+        id: 'stop7', seq: 7, name: '龐貝古城', en: 'Pompei', lat: 40.7462, lng: 14.4989, x: 288, y: 345,
+        days: 'D7 上午 (6/17)', dayNum: 7, region: 'south', stay: false,
+        transportToNext: '🚆 續搭私鐵沿拿坡里灣南下蘇連多（約 35m）',
+        desc: '位於維蘇威火山山腳下，入口與車站均設有行李寄放處，參觀後順路南下不走回頭路。',
+        hotelRef: '中途停靠參觀（當晚宿蘇連多）'
+      },
+      {
+        id: 'stop8', seq: 8, name: '蘇連多 Sorrento', en: 'Sorrento Peninsula', lat: 40.6263, lng: 14.3758, x: 274, y: 368,
+        days: 'D7–D8 (6/17–6/19 住2晚)', dayNum: 7, region: 'south', stay: true,
+        transportToNext: '⛴️ 高速渡輪 25 分鐘跳島卡普里（D8 往返）',
+        desc: '蘇連多半島門戶，懸崖海景與檸檬酒之鄉，作為卡普里與阿瑪菲海岸跳島基地。',
+        hotelRef: '蘇連多市區飯店/公寓（待訂 6/17–6/19）'
+      },
+      {
+        id: 'stop9', seq: 9, name: '卡普里島 Capri', en: 'Capri Island', lat: 40.5532, lng: 14.2222, x: 242, y: 382,
+        days: 'D8 全日 (6/18)', dayNum: 8, region: 'south', stay: false,
+        transportToNext: '⛴️ 傍晚渡輪返回蘇連多，D9 啟程阿瑪菲海岸渡輪線',
+        desc: '位於蘇連多半島西側外海，走訪藍洞、Anacapri 索拉羅山單人纜車與奧古斯都花園。',
+        hotelRef: '當日往返（宿蘇連多）'
+      },
+      {
+        id: 'stop10', seq: 10, name: '波西塔諾 & 阿瑪菲', en: 'Positano & Amalfi', lat: 40.6281, lng: 14.4850, x: 300, y: 374,
+        days: 'D9 白天 (6/19)', dayNum: 9, region: 'south', stay: false,
+        transportToNext: '⛴️ Travelmar 末班渡輪東行至薩萊諾（約 40m）',
+        desc: '阿瑪菲海岸南側最精華兩座垂直彩色山城，全程搭渡輪避開夏季海岸公路大塞車。',
+        hotelRef: '沿海渡輪跳島（碼頭寄放行李）'
+      },
+      {
+        id: 'stop11', seq: 11, name: '薩萊諾 Salerno', en: 'Salerno Night Train', lat: 40.6824, lng: 14.7681, x: 325, y: 363,
+        days: 'D9 晚間 (6/19 23:14發車)', dayNum: 9, region: 'south', stay: true,
+        transportToNext: '🚆 義鐵 Intercity Notte 1955 臥鋪火車渡輪過海峽',
+        desc: '阿瑪菲海岸東端交通樞紐，海濱晚餐後搭乘夜行臥鋪火車南下，凌晨連火車駛上渡輪橫渡海峽！',
+        hotelRef: '義鐵夜行臥鋪包廂 Vagone Letto × 3 間'
+      },
+      {
+        id: 'stop12', seq: 12, name: '陶爾米納', en: 'Taormina', lat: 37.8516, lng: 15.2853, x: 342, y: 505,
+        days: 'D10 (6/20–6/21 住1晚)', dayNum: 10, region: 'south', stay: true,
+        transportToNext: '🚆 國鐵沿西西里東岸南下卡塔尼亞（約 45m）',
+        desc: '西西里東岸懸崖山城，古希臘露天劇場遠眺埃特納火山與愛奧尼亞海、美麗島沙洲。',
+        hotelRef: '陶爾米納景觀飯店/公寓（待訂 6/20–6/21）'
+      },
+      {
+        id: 'stop13', seq: 13, name: '卡塔尼亞 Catania', en: 'Catania', lat: 37.5079, lng: 15.0830, x: 332, y: 534,
+        days: 'D11 白天 (6/21)', dayNum: 11, region: 'south', stay: false,
+        transportToNext: '🚌 18:00 SAIS 直達巴士橫跨西西里赴巴勒莫（2h40m）',
+        desc: '埃特納火山腳下的巴洛克黑岩城市，逛熱鬧魚市場、大象噴泉與享用西西里炸飯糰。',
+        hotelRef: '車站寄放行李，傍晚巴士赴巴勒莫'
+      },
+      {
+        id: 'stop14', seq: 14, name: '巴勒莫 → 米蘭 LIN', en: 'Palermo → Milan LIN', lat: 38.1157, lng: 13.3615, x: 222, y: 492,
+        days: 'D11晚–D14 (6/21–6/25)', dayNum: 12, region: 'south', stay: true,
+        transportToNext: '✈️ 6/22 晚班機 ITA AZ1790 直飛米蘭 LIN 機場（1h35m）',
+        desc: '西西里首府文化巡禮（諾曼王宮、主教座堂、馬西莫劇院），6/22 晚間直飛回米蘭市區並遊科莫湖。',
+        hotelRef: '6/21 巴勒莫（待訂）｜6/22–25 米蘭公寓（已訂）'
+      }
+    ];
+
+    const MAP_SEGMENTS = [
+      { from: 'stop1', to: 'stop2', mode: 'flight', label: 'FR 278' },
+      { from: 'stop2', to: 'stop3', mode: 'road', label: '包車' },
+      { from: 'stop3', to: 'stop4', mode: 'road', label: '包車' },
+      { from: 'stop4', to: 'stop2', mode: 'road', label: '' },
+      { from: 'stop2', to: 'stop5', mode: 'road', label: '包車 1h' },
+      { from: 'stop5', to: 'stop6', mode: 'road', label: '直達巴士' },
+      { from: 'stop6', to: 'stop7', mode: 'road', label: '私鐵 35m' },
+      { from: 'stop7', to: 'stop8', mode: 'road', label: '私鐵 35m' },
+      { from: 'stop8', to: 'stop9', mode: 'ferry', label: '渡輪 25m' },
+      { from: 'stop8', to: 'stop10', mode: 'ferry', label: '渡輪跳島' },
+      { from: 'stop10', to: 'stop11', mode: 'ferry', label: '渡輪' },
+      { from: 'stop11', to: 'stop12', mode: 'train', label: '夜車渡輪' },
+      { from: 'stop12', to: 'stop13', mode: 'road', label: '國鐵 45m' },
+      { from: 'stop13', to: 'stop14', mode: 'road', label: 'SAIS 巴士' },
+      { from: 'stop14', to: 'stop1', mode: 'flight', label: 'AZ1790 返米蘭' }
+    ];
 
     // 每日簡易版結構化對照表（與完整行程同步連動）
     const QUICK_DAILY_META = [
@@ -1308,36 +1656,37 @@
       try {
         appData.meta.updatedAt = new Date().toISOString();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-        recalculateAll();
-        renderQuickSummary();
-        if (notify) showToast('✅ 已儲存並更新金額');
       } catch (e) {
-        showToast('⚠️ 無法寫入瀏覽器儲存空間');
+        console.warn('儲存 localStorage 失敗', e);
       }
+      recalculateAll();
+      if (notify) showToast('✅ 已自動儲存並重新計算預算');
     }
 
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      if (!toast) return;
-      toast.textContent = msg;
-      toast.classList.add('show');
-      clearTimeout(toast._timer);
-      toast._timer = setTimeout(() => toast.classList.remove('show'), 2600);
-    }
-
-    function switchTab(tabName, btn) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
+    function switchTab(tabId, btnEl) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      const targetPanel = document.getElementById(`tab-${tabName}`);
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      const targetPanel = document.getElementById(`tab-${tabId}`);
       if (targetPanel) targetPanel.classList.add('active');
+      if (btnEl) btnEl.classList.add('active');
+
+      if (tabId === 'map') {
+        if (currentMapMode === 'schematic') {
+          renderSchematicSvg();
+        } else {
+          setTimeout(() => {
+            initLeafletMap();
+            if (leafletMap) leafletMap.invalidateSize();
+          }, 60);
+        }
+      }
     }
 
     function updateRates() {
       const eur = parseFloat(document.getElementById('rateEUR').value);
       const jpy = parseFloat(document.getElementById('rateJPY').value);
-      if (eur > 0) appData.rates.EUR = eur;
-      if (jpy > 0) appData.rates.JPY = jpy;
+      if (!isNaN(eur) && eur > 0) appData.rates.EUR = eur;
+      if (!isNaN(jpy) && jpy > 0) appData.rates.JPY = jpy;
       saveData(true);
       renderHotels();
       renderTransport();
@@ -1355,22 +1704,309 @@
     }
 
     function recalculateAll() {
-      const rateEURInput = document.getElementById('rateEUR');
-      const rateJPYInput = document.getElementById('rateJPY');
-      if (rateEURInput) rateEURInput.value = appData.rates.EUR;
-      if (rateJPYInput) rateJPYInput.value = appData.rates.JPY;
+      const eurInput = document.getElementById('rateEUR');
+      const jpyInput = document.getElementById('rateJPY');
+      if (eurInput) eurInput.value = appData.rates.EUR;
+      if (jpyInput) jpyInput.value = appData.rates.JPY;
 
       const hotelTWD = appData.hotels.reduce((sum, h) => sum + toTWD(h.amount, h.currency), 0);
-      const flightTWD = appData.flights.reduce((sum, f) => sum + toTWD(f.amount, f.currency), 0);
+      const flightTWD = appData.flights.reduce((sum, f) => f.status === 'cancelled' ? sum : sum + toTWD(f.amount, f.currency), 0);
       const groundTWD = appData.ground.reduce((sum, g) => sum + toTWD(g.amount, g.currency), 0);
-      const grandTotalTWD = hotelTWD + flightTWD + groundTWD;
+      const transportTWD = flightTWD + groundTWD;
+      const grandTotalTWD = hotelTWD + transportTWD;
       const eurRate = appData.rates.EUR || 35.66;
 
-      document.getElementById('kpiTotalTWD').textContent = `NT$ ${formatNum(grandTotalTWD)}`;
-      document.getElementById('kpiTotalEUR').textContent = `約 € ${formatNum(grandTotalTWD / eurRate)} EUR（含已訂與待訂估算）`;
-      document.getElementById('kpiPerPersonTWD').textContent = `NT$ ${formatNum(grandTotalTWD / 6)}`;
-      document.getElementById('kpiPerPersonEUR').textContent = `約 € ${formatNum((grandTotalTWD / 6) / eurRate)} EUR / 人`;
-      document.getElementById('kpiBreakdown').textContent = `機票 ${formatNum(flightTWD / 10000)}萬 ｜ 住宿 ${formatNum(hotelTWD / 10000)}萬 ｜ 交通 ${formatNum(groundTWD / 10000)}萬`;
+      const elTotalTWD = document.getElementById('kpiTotalTWD');
+      const elTotalEUR = document.getElementById('kpiTotalEUR');
+      const elPPTWD = document.getElementById('kpiPerPersonTWD');
+      const elPPEUR = document.getElementById('kpiPerPersonEUR');
+      const elBreakdown = document.getElementById('kpiBreakdown');
+
+      if (elTotalTWD) elTotalTWD.textContent = `NT$ ${formatNum(grandTotalTWD)}`;
+      if (elTotalEUR) elTotalEUR.textContent = `約 € ${formatNum(grandTotalTWD / eurRate)} EUR（含已訂與待訂估算）`;
+      if (elPPTWD) elPPTWD.textContent = `NT$ ${formatNum(grandTotalTWD / 6)}`;
+      if (elPPEUR) elPPEUR.textContent = `約 € ${formatNum((grandTotalTWD / 6) / eurRate)} EUR / 人`;
+      if (elBreakdown) {
+        elBreakdown.textContent = `機票 ${formatNum(flightTWD / 10000)}萬 ｜ 住宿 ${formatNum(hotelTWD / 10000)}萬 ｜ 交通 ${formatNum(groundTWD / 10000)}萬`;
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    // Google Maps 風格真實互動地圖（Leaflet + OpenStreetMap / CartoDB）與簡易示意圖雙模式
+    function filterMapRegion(mode, btn) {
+      mapRegionMode = mode;
+      document.querySelectorAll('#tab-map .filter-pills .pill').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (currentMapMode === 'schematic') {
+        renderSchematicSvg();
+      } else if (leafletMap) {
+        if (mode === 'south') {
+          leafletMap.flyTo([39.45, 15.35], 7, { duration: 0.9 });
+        } else {
+          leafletMap.flyTo([41.8, 13.5], 6, { duration: 0.9 });
+        }
+      }
+    }
+
+    function switchMapTile(styleType) {
+      currentMapMode = styleType;
+      const realDiv = document.getElementById('realGoogleStyleMap');
+      const svgDiv = document.getElementById('schematicSvgWrapper');
+      const btnStreet = document.getElementById('btnMapStyleStreet');
+      const btnTerrain = document.getElementById('btnMapStyleTerrain');
+      const btnSchematic = document.getElementById('btnMapStyleSchematic');
+
+      [btnStreet, btnTerrain, btnSchematic].forEach(b => {
+        if (b) { b.style.background = ''; b.style.color = ''; }
+      });
+
+      if (styleType === 'schematic') {
+        if (realDiv) realDiv.style.display = 'none';
+        if (svgDiv) svgDiv.style.display = 'flex';
+        if (btnSchematic) { btnSchematic.style.background = 'var(--navy)'; btnSchematic.style.color = '#fff'; }
+        renderSchematicSvg();
+        return;
+      }
+
+      if (svgDiv) svgDiv.style.display = 'none';
+      if (realDiv) realDiv.style.display = 'block';
+      initLeafletMap();
+      if (leafletMap) leafletMap.invalidateSize();
+
+      if (!leafletMap || typeof L === 'undefined') return;
+      if (currentTileLayer) leafletMap.removeLayer(currentTileLayer);
+
+      if (styleType === 'terrain') {
+        currentTileLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+          maxZoom: 17,
+          attribution: '&copy; OpenStreetMap &copy; OpenTopoMap'
+        }).addTo(leafletMap);
+        if (btnTerrain) { btnTerrain.style.background = 'var(--navy)'; btnTerrain.style.color = '#fff'; }
+      } else {
+        currentTileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap &copy; CARTO'
+        }).addTo(leafletMap);
+        if (btnStreet) { btnStreet.style.background = 'var(--navy)'; btnStreet.style.color = '#fff'; }
+      }
+    }
+
+    function renderSchematicSvg() {
+      const container = document.getElementById('schematicSvgWrapper');
+      if (!container) return;
+
+      const viewBox = mapRegionMode === 'south' ? '185 265 325 305' : '60 40 460 545';
+      const stopMap = Object.fromEntries(MAP_STOPS.map(s => [s.id, s]));
+
+      const linesSvg = MAP_SEGMENTS.map(seg => {
+        const s1 = stopMap[seg.from];
+        const s2 = stopMap[seg.to];
+        if (!s1 || !s2) return '';
+        let stroke = '#EA4335';
+        let dash = '';
+        if (seg.mode === 'flight') { stroke = '#0284C7'; dash = '6,5'; }
+        else if (seg.mode === 'ferry') { stroke = '#0D9488'; dash = '4,4'; }
+        else if (seg.mode === 'train') { stroke = '#7C3AED'; dash = '7,3'; }
+
+        const mx = (s1.x + s2.x) / 2;
+        const my = (s1.y + s2.y) / 2;
+        return `
+          <line x1="${s1.x}" y1="${s1.y}" x2="${s2.x}" y2="${s2.y}" stroke="${stroke}" stroke-width="2.4" stroke-dasharray="${dash}" stroke-linecap="round" opacity="0.88" />
+          ${seg.label ? `<text x="${mx}" y="${my - 4}" font-size="8.5" font-weight="700" fill="${stroke}" text-anchor="middle" style="paint-order:stroke; stroke:#fff; stroke-width:2.5px;">${escapeHtml(seg.label)}</text>` : ''}
+        `;
+      }).join('');
+
+      const nodesSvg = MAP_STOPS.map(stop => {
+        const isSelected = stop.id === selectedStopId;
+        const fill = stop.stay ? '#EA4335' : '#1B365D';
+        const labelOffsetX = (stop.id === 'stop5' || stop.id === 'stop6' || stop.id === 'stop8' || stop.id === 'stop9' || stop.id === 'stop14') ? -13 : 13;
+        const textAnchor = labelOffsetX < 0 ? 'end' : 'start';
+        return `
+          <g class="svg-stop-node" onclick="selectMapStop('${stop.id}', false)">
+            ${isSelected ? `<circle cx="${stop.x}" cy="${stop.y}" r="16" fill="rgba(234,67,53,0.24)" />` : ''}
+            <circle class="node-dot" cx="${stop.x}" cy="${stop.y}" r="${isSelected ? 10.5 : 8.5}" fill="${fill}" stroke="#FFFFFF" stroke-width="2" />
+            <text x="${stop.x}" y="${stop.y + 3}" font-size="8.5" font-weight="800" fill="#FFFFFF" text-anchor="middle">${stop.seq}</text>
+            <text x="${stop.x + labelOffsetX}" y="${stop.y + 3.5}" font-size="10" font-weight="800" fill="#1B365D" text-anchor="${textAnchor}" style="paint-order:stroke; stroke:#FFFFFF; stroke-width:3px;">${escapeHtml(stop.name)}</text>
+          </g>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <svg viewBox="${viewBox}" style="width:100%; height:100%; max-height:600px;">
+          <!-- 海域標註 -->
+          <text x="145" y="345" font-size="12" font-weight="700" fill="#7BA4C7" letter-spacing="2">第勒尼安海</text>
+          <text x="415" y="210" font-size="12" font-weight="700" fill="#7BA4C7" letter-spacing="2">亞得里亞海</text>
+          <text x="425" y="475" font-size="12" font-weight="700" fill="#7BA4C7" letter-spacing="2">愛奧尼亞海</text>
+
+          <!-- 義大利半島簡化輪廓 -->
+          <path d="M 105,65 L 220,62 L 265,115 L 245,155 L 315,235 L 395,275 L 478,332 L 495,375 L 468,382 L 440,352 L 410,362 L 405,402 L 385,438 L 368,485 L 350,485 L 348,432 L 325,382 L 285,375 L 258,335 L 210,275 L 165,215 L 122,155 L 95,125 Z"
+                fill="#F7F3EB" stroke="#B8C8D8" stroke-width="2" stroke-linejoin="round" />
+
+          <!-- 西西里島簡化輪廓 -->
+          <path d="M 205,482 L 348,492 L 336,558 L 282,552 L 200,515 Z"
+                fill="#F7F3EB" stroke="#B8C8D8" stroke-width="2" stroke-linejoin="round" />
+
+          ${linesSvg}
+          ${nodesSvg}
+        </svg>
+      `;
+    }
+
+    function initLeafletMap() {
+      const container = document.getElementById('realGoogleStyleMap');
+      if (!container || typeof L === 'undefined') return;
+      if (leafletMap) return;
+
+      leafletMap = L.map('realGoogleStyleMap', {
+        center: [41.8, 13.5],
+        zoom: 6,
+        zoomControl: true
+      });
+
+      currentTileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap &copy; CARTO'
+      }).addTo(leafletMap);
+
+      const stopMap = Object.fromEntries(MAP_STOPS.map(s => [s.id, s]));
+
+      // 繪製各段交通路線
+      MAP_SEGMENTS.forEach(seg => {
+        const s1 = stopMap[seg.from];
+        const s2 = stopMap[seg.to];
+        if (!s1 || !s2) return;
+
+        let color = '#EA4335';
+        let dashArray = null;
+        let weight = 3.5;
+
+        if (seg.mode === 'flight') {
+          color = '#0284C7';
+          dashArray = '8, 8';
+          weight = 2.8;
+        } else if (seg.mode === 'ferry') {
+          color = '#0D9488';
+          dashArray = '5, 6';
+          weight = 3.5;
+        } else if (seg.mode === 'train') {
+          color = '#7C3AED';
+          dashArray = '10, 5';
+          weight = 3.8;
+        }
+
+        const line = L.polyline([[s1.lat, s1.lng], [s2.lat, s2.lng]], {
+          color,
+          weight,
+          opacity: 0.88,
+          dashArray
+        }).addTo(leafletMap);
+
+        if (seg.label) {
+          line.bindTooltip(seg.label, { sticky: true, className: 'gmap-tooltip' });
+        }
+      });
+
+      // 繪製 Google Maps 風格編號地標
+      MAP_STOPS.forEach(stop => {
+        const iconHtml = `<div class="gmap-pin ${stop.stay ? 'stay' : 'visit'} ${stop.id === selectedStopId ? 'active' : ''}" id="pin-${stop.id}">${stop.seq}</div>`;
+        const customIcon = L.divIcon({
+          html: iconHtml,
+          className: '',
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        });
+
+        const marker = L.marker([stop.lat, stop.lng], { icon: customIcon })
+          .addTo(leafletMap)
+          .bindTooltip(`${stop.seq}. ${stop.name}`, {
+            permanent: false,
+            direction: 'top',
+            offset: [0, -12],
+            className: 'gmap-tooltip'
+          })
+          .bindPopup(`
+            <div style="min-width:210px; font-family:inherit;">
+              <div style="font-size:11px; font-weight:700; color:#EA4335;">第 ${stop.seq} 站 ｜ ${escapeHtml(stop.days)}</div>
+              <div style="font-size:15px; font-weight:800; color:#1B365D; margin:2px 0 6px;">${escapeHtml(stop.name)}</div>
+              <div style="font-size:12px; color:#374151; line-height:1.45; margin-bottom:6px;">${escapeHtml(stop.desc)}</div>
+              <div style="font-size:11.5px; color:#0F766E; font-weight:600;">${escapeHtml(stop.transportToNext)}</div>
+            </div>
+          `);
+
+        marker.on('click', () => {
+          selectMapStop(stop.id, false);
+        });
+
+        leafletMarkers[stop.id] = marker;
+      });
+    }
+
+    function selectMapStop(stopId, flyToMarker = true) {
+      selectedStopId = stopId;
+      document.querySelectorAll('.gmap-pin').forEach(el => el.classList.remove('active'));
+      const activePin = document.getElementById(`pin-${stopId}`);
+      if (activePin) activePin.classList.add('active');
+
+      const stop = MAP_STOPS.find(s => s.id === stopId);
+      if (currentMapMode === 'schematic') {
+        renderSchematicSvg();
+      } else if (stop && leafletMap && flyToMarker) {
+        const targetZoom = stop.id === 'stop1' ? 8 : 9;
+        leafletMap.flyTo([stop.lat, stop.lng], targetZoom, { duration: 0.85 });
+        if (leafletMarkers[stopId]) {
+          leafletMarkers[stopId].openPopup();
+        }
+      }
+      renderMapMode();
+    }
+
+    function renderMapMode() {
+      const selectedCard = document.getElementById('mapSelectedCard');
+      const routeList = document.getElementById('mapRouteList');
+      if (!selectedCard || !routeList) return;
+
+      const stopMap = Object.fromEntries(MAP_STOPS.map(s => [s.id, s]));
+      const currentStop = stopMap[selectedStopId] || MAP_STOPS[0];
+
+      selectedCard.innerHTML = `
+        <div style="background:linear-gradient(135deg, #1B365D 0%, #244575 100%); color:#FFFFFF; border-radius:12px; padding:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <span style="background:var(--terracotta); padding:3px 10px; border-radius:999px; font-size:0.76rem; font-weight:800;">第 ${currentStop.seq} 站 ｜ ${escapeHtml(currentStop.days)}</span>
+            <span style="font-size:0.76rem; color:#CBD5E1;">${escapeHtml(currentStop.en)}</span>
+          </div>
+          <h3 style="font-size:1.22rem; font-weight:800; margin-bottom:8px;">📍 ${escapeHtml(currentStop.name)}</h3>
+          <p style="font-size:0.86rem; color:#E2E8F0; line-height:1.55; margin-bottom:10px;">${escapeHtml(currentStop.desc)}</p>
+          <div style="background:rgba(255,255,255,0.12); border-radius:8px; padding:8px 10px; font-size:0.82rem; margin-bottom:8px;">
+            <div><strong>➡️ 下一段接駁：</strong>${escapeHtml(currentStop.transportToNext)}</div>
+            <div style="margin-top:4px;"><strong>🛏️ 住宿狀態：</strong>${escapeHtml(currentStop.hotelRef)}</div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(currentStop.en + ', Italy')}" target="_blank" rel="noopener" class="btn btn-outline-light btn-sm" style="text-decoration:none;">🌐 開啟 Google Maps 原生視窗 ↗</a>
+            <button class="btn btn-primary btn-sm" onclick="jumpToDetailDay(${currentStop.dayNum})">查看 D${currentStop.dayNum} 完整時間軸 →</button>
+          </div>
+        </div>
+      `;
+
+      routeList.innerHTML = MAP_STOPS.map(stop => `
+        <button class="route-step-btn ${stop.id === selectedStopId ? 'active' : ''}" onclick="selectMapStop('${stop.id}', true)">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span style="width:24px; height:24px; border-radius:50%; background:${stop.stay ? '#EA4335' : 'var(--navy)'}; color:#fff; font-size:0.78rem; font-weight:800; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">${stop.seq}</span>
+            <div>
+              <div style="font-weight:800; font-size:0.88rem; color:var(--navy);">${escapeHtml(stop.name)} <span style="font-weight:500; font-size:0.78rem; color:var(--text-muted);">(${escapeHtml(stop.days)})</span></div>
+              <div style="font-size:0.77rem; color:var(--text-muted); margin-top:2px;">${escapeHtml(stop.transportToNext)}</div>
+            </div>
+          </div>
+          <span style="font-size:0.74rem; font-weight:700; color:${stop.stay ? '#EA4335' : 'var(--olive)'}; white-space:nowrap;">${stop.stay ? '🛏️ 過夜' : '📸 遊覽'}</span>
+        </button>
+      `).join('');
     }
 
     // 渲染簡易版總覽
@@ -1860,6 +2496,7 @@
     function initRender() {
       recalculateAll();
       renderQuickSummary();
+      renderMapMode();
       renderItinerary();
       renderHotels();
       renderTransport();
