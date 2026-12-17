@@ -927,6 +927,8 @@
     #hotelsTable input, #hotelsTable select { width:100% !important; min-width:0 !important; box-sizing:border-box; }
     #hotelsTable .status-badge { white-space:normal; }
     @media (max-width:640px) { #hotelsTable th, #hotelsTable td, #hotelsTable input, #hotelsTable select { padding:4px 2px; font-size:0.7rem; } }
+    .stay-badge.stay-ok { background:#DCFCE7; color:#15803D; border:1px solid #86EFAC; }
+    .stay-badge.stay-wait { background:#DBEAFE; color:#1D4ED8; border:1px solid #93C5FD; }
   </style>
 </head>
 <body>
@@ -2203,7 +2205,7 @@
                 <span class="day-date">${escapeHtml(day.date)} — ${escapeHtml(day.title)}</span>
                 ${day.isAdjusted ? '<span class="adjusted-tag">✨ 路線調整核心日</span>' : ''}
               </div>
-              <span class="stay-badge ${day.stayClass}">🛏️ ${escapeHtml(day.stayLabel)}</span>
+              <span class="stay-badge ${/已確認|已訂|已預訂|Casa Sorrentina/.test(day.stayLabel) ? 'stay-ok' : (day.stayClass === 'stay-train' || /待訂/.test(day.stayLabel) ? 'stay-wait' : 'stay-transit')}">🛏️ ${escapeHtml(day.stayLabel)}</span>
             </div>
             ${day.logistics ? `<div class="logistics-alert"><div>${escapeHtml(day.logistics)}</div></div>` : ''}
             <ul class="activity-list">${activitiesHtml}</ul>
