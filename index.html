@@ -1246,9 +1246,9 @@
           date: '6/13 (日)',
           title: '哥本哈根 → 米蘭 MXP → 飛抵南義巴里',
           isAdjusted: false,
-          stayLabel: '巴里｜Enea Luxury Apartments (需改期為2晚)',
+          stayLabel: '巴里｜bariairport (已確認)',
           stayClass: 'stay-bari',
-          logistics: '⚠️ 巴里住宿改為 6/13–6/15 (2晚)，先確認免費取消期限。米蘭轉瑞安是另外開票，SAS 抵達到起飛建議至少留 4 小時。',
+          logistics: '🏨 今晚住 bariairport (3間)，明天換到 Hotel Excelsior Bari。米蘭轉瑞安是另外開票，SAS 抵達到起飛建議至少留 4 小時。',
           activities: [
             { time: '白天', title: '哥本哈根 CPH → 米蘭馬爾彭薩 MXP（SAS 航空）', note: '於 MXP 機場領取行李並重新辦理瑞安航空登機與託運。' },
             { time: '晚間', title: '米蘭 MXP → 巴里 BRI（瑞安航空 FR 278，23:10 抵達）', note: '已提前預約巴里機場接機包車（6人+6件大行李）直達公寓入住。' }
@@ -1259,9 +1259,9 @@
           date: '6/14 (一)',
           title: '【調整日】巴里基地一日遊：懸崖海灘 & 蘑菇屋聚落',
           isAdjusted: true,
-          stayLabel: '巴里｜Enea Luxury Apartments (已訂第2晚)',
+          stayLabel: '巴里｜Hotel Excelsior Bari (已確認)',
           stayClass: 'stay-bari',
-          logistics: '🧳 行李動線：6 件大行李全數留在巴里公寓，輕裝一日遊！兩鎮之間無直達火車，強烈建議使用 6 人包車接駁，節省轉車等車時間。',
+          logistics: '🧳 今日換飯店：早上從 bariairport 退房，先到 Hotel Excelsior Bari 寄放 6 件大行李，再出發一日遊。包車時請先告知司機加這一站。',
           activities: [
             { time: '09:00', title: '出發前往波利尼亞諾阿馬雷 (Polignano a Mare)', note: '車程約 35 分鐘。走訪著名的 Lama Monachile 懸崖峽灣海灘、老城區白牆巷弄與海景露台拍照。' },
             { time: '12:30', title: '老城海鮮午餐 或 洞穴餐廳外圍景觀巡禮', note: '品嚐普利亞特色生食海鮮或義式帕尼尼、手工冰淇淋。' },
@@ -1275,7 +1275,7 @@
           isAdjusted: true,
           stayLabel: '馬泰拉｜Al Primo Vico (需改期為6/15–6/16共1晚)',
           stayClass: 'stay-matera',
-          logistics: '⚠️ 住宿與行李提醒：Al Primo Vico 原訂 6/16–6/17 (1晚)，請聯繫改期提前一天為 6/15–6/16 (1晚)！今日由 6 人包車從巴里公寓直送馬泰拉（約 1 小時），請司機開至離洞穴飯店最近的平面道路卸行李。',
+          logistics: '⚠️ 住宿與行李提醒：Al Primo Vico 原訂 6/16–6/17 (1晚)，請聯繫改期提前一天為 6/15–6/16 (1晚)！今日由 6 人包車從 Hotel Excelsior Bari 直送馬泰拉（約 1 小時），請司機開至離洞穴飯店最近的平面道路卸行李。',
           activities: [
             { time: '09:30', title: '退房並搭乘 6 人包車前往馬泰拉', note: '直接將 6 件大行李載至馬泰拉飯店寄放，免去窄軌私鐵搬運行李上下樓梯的辛苦。' },
             { time: '11:30', title: '探索 Sasso Barisano 石窟區與馬泰拉主教堂', note: '漫步千年石灰岩山城，參觀 Palombaro Lungo 地下蓄水池並登高俯瞰薩西石窟地貌。' },
@@ -1436,7 +1436,8 @@
       hotels: [
         { id: 's1', dates: '6/11 – 6/12', nights: 1, city: '東京羽田', name: '東橫INN 東京羽田機場2號店', room: '雙人房 x 3間', breakfast: '含早餐', status: 'confirmed', statusText: '已確認無需變動', currency: 'JPY', amount: 39000 },
         { id: 's2', dates: '6/12 – 6/13', nights: 1, city: '哥本哈根', name: '尼波城市酒店 City Hotel Nebo', room: '雙人房 x 3間', breakfast: '含早餐', status: 'confirmed', statusText: '已確認無需變動', currency: 'EUR', amount: 540 },
-        { id: 's3', dates: '6/13 – 6/15', nights: 2, city: '巴里 Bari', name: 'Enea Luxury Apartments', room: '雙臥室/三臥室公寓 (6人)', breakfast: '不含', status: 'modify', statusText: '⚠️ 需改期：原訂3晚改為2晚 (退6/15晚)', currency: 'EUR', amount: 520 },
+        { id: 's3', dates: '6/13 – 6/14', nights: 1, city: '巴里 Bari', name: 'bariairport', room: '3間客房', breakfast: '未確認', status: 'confirmed', statusText: '已確認（可免費取消）', currency: 'TWD', amount: 9798 },
+        { id: 's3b', dates: '6/14 – 6/15', nights: 1, city: '巴里 Bari', name: 'Hotel Excelsior Bari - by Farace Hotels', room: '3間客房', breakfast: '未確認', status: 'confirmed', statusText: '已確認（可免費取消）', currency: 'TWD', amount: 18790 },
         { id: 's4', dates: '6/15 – 6/16', nights: 1, city: '馬泰拉 Matera', name: 'Al Primo Vico', room: '洞穴套房 x 3間', breakfast: '含早餐', status: 'modify', statusText: '⚠️ 需改期：原訂6/16–6/17 1晚，改為6/15–6/16 1晚', currency: 'EUR', amount: 340 },
         { id: 's5', dates: '6/16 – 6/17', nights: 1, city: '那不勒斯 Napoli', name: '那不勒斯中央車站 / 老城精選飯店 (待訂)', room: '雙人房 x 3間', breakfast: '含早餐', status: 'pending', statusText: '🔵 新路線待訂 (6/16入住，方便寄行李)', currency: 'EUR', amount: 420 },
         { id: 's6', dates: '6/17 – 6/19', nights: 2, city: '蘇連多 Sorrento', name: '蘇連多市區精選飯店 / 公寓 (待訂)', room: '雙人房 x 3間', breakfast: '含早餐', status: 'pending', statusText: '🔵 新路線待訂 (近車站與港口)', currency: 'EUR', amount: 880 },
@@ -1453,9 +1454,9 @@
       ],
       ground: [
         { id: 't1', date: '6/11–6/13 & 6/25–6/26', route: '東京羽田＆哥本哈根機場市區火車', note: '6人交通卡 / 單程票估算', currency: 'EUR', amount: 150 },
-        { id: 't2', date: '6/13 (日)', route: '巴里機場 BRI → 巴里市區公寓 (6人夜間接機包車)', note: '23:10 深夜抵達，已預約賓士 8 人座箱型車', currency: 'EUR', amount: 95 },
-        { id: 't3', date: '6/14 (一)', route: '【包車】巴里 ↔ Polignano a Mare ↔ Alberobello 一日遊', note: '8 小時 6 人包車含司機油資，免轉車且行李留飯店', currency: 'EUR', amount: 420 },
-        { id: 't4', date: '6/15 (二)', route: '【包車】巴里公寓 → 馬泰拉石窟飯店點對點接送', note: '約 1 小時車程，直送離洞穴飯店最近處卸6件大行李', currency: 'EUR', amount: 160 },
+        { id: 't2', date: '6/13 (日)', route: '巴里機場 BRI → bariairport (6人夜間接機包車)', note: '23:10 深夜抵達，已預約賓士 8 人座箱型車', currency: 'EUR', amount: 95 },
+        { id: 't3', date: '6/14 (一)', route: '【包車】巴里 ↔ Polignano a Mare ↔ Alberobello 一日遊', note: '8 小時 6 人包車；出發前先到 Hotel Excelsior Bari 寄放行李（含此站需重新確認報價）', currency: 'EUR', amount: 420 },
+        { id: 't4', date: '6/15 (二)', route: '【包車】Hotel Excelsior Bari → 馬泰拉石窟飯店點對點接送', note: '約 1 小時車程，直送離洞穴飯店最近處卸6件大行李', currency: 'EUR', amount: 160 },
         { id: 't5', date: '6/16 (三)', route: '馬泰拉 → 那不勒斯 (Miccolis / MarinoBus 直達巴士)', note: '6人車票＋大件行李，約 3.5–4 小時直達那不勒斯（若改包車約 €450）', currency: 'EUR', amount: 165 },
         { id: 't6', date: '6/17 (四)', route: '【包車】那不勒斯 → 龐貝古城（行李隨車）→ 蘇連多', note: '⚠️ 待報價，金額仍是原私鐵估值', currency: 'EUR', amount: 75 },
         { id: 't7', date: '6/18 (五)', route: '蘇連多 ↔ 卡普里島來回高速渡輪 + 島上公車/纜車', note: '6人來回船票（約 €42/人）＋島上交通（藍洞另計）', currency: 'EUR', amount: 360 },
@@ -1474,7 +1475,7 @@
         { id: 'td0c', group: '🔥 優先處理：已訂住宿改期與新住宿預訂', text: '向渡輪公司確認大行李規定，並準備停航的陸路備案', due: '出發前 1–2 個月', done: false },
         { id: 'td0d', group: '🔥 優先處理：已訂住宿改期與新住宿預訂', text: '夜車搶不到或取消的備案：查那不勒斯飛西西里航班', due: '夜車開賣時', done: false },
         { id: 'td0e', group: '🔥 優先處理：已訂住宿改期與新住宿預訂', text: '查 ETIAS 是否已上路、投保旅遊險（含延誤與行李）', due: '出發前 3 個月', done: false },
-        { id: 'td1', group: '🔥 優先處理：已訂住宿改期與新住宿預訂', text: '聯繫 Booking 修改巴里 Enea Luxury Apartments（6/13–6/16 改為 6/13–6/15，縮短為 2 晚）', due: '立即處理', done: false },
+        { id: 'td1', group: '🔥 優先處理：已訂住宿改期與新住宿預訂', text: '確認原 Enea Luxury Apartments 訂房已取消（已改訂 bariairport 與 Excelsior）', due: '立即處理', done: false },
         { id: 'td2', group: '🔥 優先處理：已訂住宿改期與新住宿預訂', text: '聯繫馬泰拉 Al Primo Vico 修改入住日（原訂 6/16–6/17 改為 6/15–6/16，維持 1 晚）', due: '立即處理', done: false },
         { id: 'td3', group: '🔥 優先處理：已訂住宿改期與新住宿預訂', text: '預訂 6/16–6/17 那不勒斯 Napoli 住宿（3 間雙人房，建議近 Napoli Centrale 車站或老城區）', due: '出發前 4–6 個月', done: false },
         { id: 'td4', group: '🔥 優先處理：已訂住宿改期與新住宿預訂', text: '預訂 6/17–6/19 蘇連多 Sorrento 住宿（3 間雙人房或 6 人電梯公寓，近車站港口）', due: '出發前 4–6 個月', done: false },
@@ -1513,8 +1514,8 @@
         id: 'stop2', seq: 2, name: '巴里 Bari', en: 'Puglia Base', lat: 41.1171, lng: 16.8719, x: 405, y: 295,
         days: 'D3–D4 (6/13–6/15 住2晚)', dayNum: 4, region: 'south', stay: true,
         transportToNext: '🚐 6人包車往返雙鎮一日遊（單程約 35m）',
-        desc: '普利亞大區基地！6 件大行李全留巴里公寓，輕裝出發一日遊。',
-        hotelRef: 'Enea Luxury Apartments（需改期為 2 晚）'
+        desc: '普利亞大區基地！6/14 先把大行李寄放到當晚飯店，再輕裝出發一日遊。',
+        hotelRef: 'bariairport (6/13)、Hotel Excelsior Bari (6/14)'
       },
       {
         id: 'stop3', seq: 3, name: '波利尼亞諾', en: 'Polignano a Mare', lat: 40.9961, lng: 17.2181, x: 448, y: 312,
@@ -1624,8 +1625,8 @@
     const QUICK_DAILY_META = [
       { dayNum: 1, routeBrief: '台北松山 TSA → 東京羽田 HND（過境轉機）', transportBrief: '長榮 BR190（16:00–20:10）＋ 羽田機場免費接駁巴士', hotelId: 's1', customState: 'green', stateText: '🟢 已訂確認', roomText: '雙人房 × 3 間（含早餐）' },
       { dayNum: 2, routeBrief: '東京羽田 HND → 哥本哈根 CPH（蒂沃利花園／新港散步）', transportBrief: '北歐航空 SAS 商務艙直飛 ＋ 機場火車 15 分鐘進中央車站', hotelId: 's2', customState: 'green', stateText: '🟢 已訂確認', roomText: '雙人房 × 3 間（含早餐）' },
-      { dayNum: 3, routeBrief: '哥本哈根 CPH → 米蘭 MXP → 飛抵南義巴里 BRI', transportBrief: 'SAS 飛米蘭轉瑞安航空 FR 278（23:10 抵巴里）＋ 預約 6 人夜間包車接機', hotelId: 's3', customState: 'yellow', stateText: '🟡 需改期（3晚改2晚）', roomText: '6人整層公寓（退 6/15 晚）' },
-      { dayNum: 4, routeBrief: '【調整核心】巴里基地一日遊：Polignano 懸崖海灘 ＆ Alberobello 蘑菇屋', transportBrief: '6 人包車 8 小時往返（無直達火車）；6 件大行李全留巴里公寓輕裝出遊', hotelId: 's3', customState: 'green', stateText: '🟢 已訂（續住第2晚）', roomText: '6人整層公寓' },
+      { dayNum: 3, routeBrief: '哥本哈根 CPH → 米蘭 MXP → 飛抵南義巴里 BRI', transportBrief: 'SAS 飛米蘭轉瑞安航空 FR 278（23:10 抵巴里）＋ 預約 6 人夜間包車接機', hotelId: 's3', customState: 'green', stateText: '🟢 已確認', roomText: '3間客房' },
+      { dayNum: 4, routeBrief: '【調整核心】巴里基地一日遊：Polignano 懸崖海灘 ＆ Alberobello 蘑菇屋', transportBrief: '行李先寄放當晚飯店，6 人包車一日遊', hotelId: 's3b', customState: 'green', stateText: '🟢 已確認', roomText: '3間客房' },
       { dayNum: 5, routeBrief: '【調整核心】巴里 → 馬泰拉 Sassi 石窟古城日落與萬家燈火夜景', transportBrief: '上午 6 人包車點對點直送（約 1 小時），請司機開至離洞穴飯店最近平面處卸行李', hotelId: 's4', customState: 'yellow', stateText: '🟡 需改期（提前1天入住）', roomText: '洞穴套房 × 3 間（改 6/15–16）' },
       { dayNum: 6, routeBrief: '【最新調整】馬泰拉 → 那不勒斯老城區、新堡與正宗拿坡里披薩', transportBrief: '上午搭 Miccolis / MarinoBus 直達長途巴士（約 3.5–4 小時，或包箱型車）直達那不勒斯', hotelId: 's5', customState: 'red', stateText: '🔴 待訂新住宿', roomText: '雙人房 × 3 間（近中央車站/老城）' },
       { dayNum: 7, routeBrief: '【調整核心】那不勒斯 → 龐貝古城遺址 → 南下蘇連多懸崖日落', transportBrief: '6 人包車走那不勒斯→龐貝→蘇連多，行李隨車（待報價）', hotelId: 's6', customState: 'red', stateText: '🔴 待訂新住宿', roomText: '雙人房 × 3 間（住 2 晚）' },
