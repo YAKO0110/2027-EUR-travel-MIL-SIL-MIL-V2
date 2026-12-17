@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>2027 義大利南部・阿瑪菲・西西里島 16 日行程規劃 (6人團)</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
     :root {
       --navy: #1B365D;
@@ -918,44 +920,13 @@
       border-color: var(--terracotta);
     }
 
-    /* 住宿表：完整顯示 */
-    #hotelsTable { table-layout: fixed; }
-    #hotelsTable th:nth-child(1) { width: 4%; }
-    #hotelsTable th:nth-child(2) { width: 10%; }
-    #hotelsTable th:nth-child(3) { width: 5%; }
-    #hotelsTable th:nth-child(4) { width: 8%; }
-    #hotelsTable th:nth-child(5) { width: 15%; }
-    #hotelsTable th:nth-child(6) { width: 8%; }
-    #hotelsTable th:nth-child(7) { width: 6%; }
-    #hotelsTable th:nth-child(8) { width: 12%; }
-    #hotelsTable th:nth-child(9) { width: 7%; }
-    #hotelsTable th:nth-child(10) { width: 9%; }
-    #hotelsTable th:nth-child(11) { width: 8.5%; }
-    #hotelsTable th:nth-child(12) { width: 7.5%; }
-    #hotelsTable th, #hotelsTable td { padding: 9px 5px; white-space: normal; overflow-wrap: anywhere; }
-    #hotelsTable .inline-input { width: 100% !important; min-width: 0 !important; box-sizing: border-box; }
-    #hotelsTable textarea.inline-input { resize: vertical; font-family: inherit; line-height: 1.35; }
-    #hotelsTable .status-badge { white-space: normal; border-radius: 10px; }
-    @media screen and (max-width: 1100px) {
-      #hotelsTable, #hotelsTable tbody, #hotelsTable tfoot, #hotelsTable tr, #hotelsTable td { display: block; width: auto; }
-      #hotelsTable thead { display: none; }
-      #hotelsTable tr { padding: 8px 4px; border-bottom: 6px solid var(--border); }
-      #hotelsTable tbody td { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 8px; align-items: center; text-align: left !important; border: 0; padding: 4px 10px; }
-      #hotelsTable tbody td::before { color: var(--text-muted); font-weight: 700; }
-      #hotelsTable tbody td:nth-child(1)::before { content: 'ID'; }
-      #hotelsTable tbody td:nth-child(2)::before { content: '日期'; }
-      #hotelsTable tbody td:nth-child(3)::before { content: '晚數'; }
-      #hotelsTable tbody td:nth-child(4)::before { content: '地區'; }
-      #hotelsTable tbody td:nth-child(5)::before { content: '名稱'; }
-      #hotelsTable tbody td:nth-child(6)::before { content: '房型'; }
-      #hotelsTable tbody td:nth-child(7)::before { content: '早餐'; }
-      #hotelsTable tbody td:nth-child(8)::before { content: '狀態'; }
-      #hotelsTable tbody td:nth-child(9)::before { content: '幣別'; }
-      #hotelsTable tbody td:nth-child(10)::before { content: '原幣總價'; }
-      #hotelsTable tbody td:nth-child(11)::before { content: '台幣總價'; }
-      #hotelsTable tbody td:nth-child(12)::before { content: '每人均攤'; }
-      #hotelsTable tfoot td { text-align: right !important; border: 0; padding: 3px 10px; }
-    }
+    /* 住宿表：每列兩行，欄寬固定不超出 */
+    #hotelsTable { width:100%; table-layout:fixed; }
+    #hotelsTable th, #hotelsTable td { padding:8px 6px; white-space:normal; overflow-wrap:anywhere; vertical-align:top; font-size:0.82rem; }
+    #hotelsTable td > * { display:block; margin-bottom:4px; min-height:1.6em; }
+    #hotelsTable input, #hotelsTable select { width:100% !important; min-width:0 !important; box-sizing:border-box; }
+    #hotelsTable .status-badge { white-space:normal; }
+    @media (max-width:640px) { #hotelsTable th, #hotelsTable td, #hotelsTable input, #hotelsTable select { padding:4px 2px; font-size:0.7rem; } }
   </style>
 </head>
 <body>
@@ -1122,18 +1093,12 @@
           <table id="hotelsTable">
             <thead>
               <tr>
-                <th>ID</th>
-                <th>入住–退房日期</th>
-                <th>晚數</th>
-                <th>地區</th>
-                <th>飯店 / 公寓名稱</th>
-                <th>房型配置</th>
-                <th>早餐</th>
-                <th>狀態與改期動作</th>
-                <th>幣別</th>
-                <th style="text-align:right;">6人總價 (原幣)</th>
-                <th style="text-align:right;">6人總價 (TWD)</th>
-                <th style="text-align:right;">每人均攤 (TWD)</th>
+                <th style="width:6%;">ID<br>晚數</th>
+                <th style="width:17%;">日期<br>地區</th>
+                <th style="width:27%;">飯店 / 公寓<br>房型・早餐</th>
+                <th style="width:18%;">狀態與改期動作</th>
+                <th style="width:16%;">幣別<br>6人原幣</th>
+                <th style="width:16%; text-align:right;">TWD 總價<br>每人均攤</th>
               </tr>
             </thead>
             <tbody id="hotelsBody"></tbody>
@@ -1237,7 +1202,7 @@
   <div class="toast" id="toast">已儲存變更</div>
 
   <script>
-    const STORAGE_KEY = 'EUR_2027_MIL_SIL_MIL_V3_NAPOLI';
+    const STORAGE_KEY = 'EUR_2027_MIL_SIL_MIL_V3_NAPOLI_south0616';
 
     // 預設完整資料結構 (相容 CloudSyncData 格式)
     const DEFAULT_DATA = {
@@ -1263,7 +1228,7 @@
           stayClass: 'stay-transit',
           logistics: '',
           activities: [
-            { time: '下午', title: '台北松山 TSA → 東京羽田 HND（長榮航空 BR190）', note: '16:00 起飛 / 20:10 抵達羽田機場，辦理入境並搭接駁車前往飯店。' },
+            { time: '下午', title: '台北松山 TSA → 東京羽田 HND（長榮航空 BR190）', note: '16:20 起飛 / 20:20 抵達羽田 T3，辦理入境並搭接駁車前往飯店。' },
             { time: '晚間', title: '入住：東橫INN 東京羽田機場2號店', note: '已預訂 3 間雙人房，隔天一早前往羽田 T3 航廈報到。' }
           ]
         },
@@ -1276,7 +1241,7 @@
           stayClass: 'stay-transit',
           logistics: '',
           activities: [
-            { time: '上午', title: '東京羽田 HND → 哥本哈根 CPH（北歐航空 SAS 商務艙）', note: '長程跨洲段，抵達哥本哈根後搭火車約 15 分鐘直達中央車站。' },
+            { time: '11:05', title: '東京羽田 HND → 哥本哈根 CPH（SAS SK984 商務艙）', note: '17:30 抵達，搭火車約 15 分鐘到中央車站。行李是否在 CPH 提領，請向櫃檯確認。' },
             { time: '傍晚', title: '哥本哈根市區散步 & 入住尼波城市酒店', note: '步行可達蒂沃利花園、新港運河區晚餐調整時差。' }
           ]
         },
@@ -1285,12 +1250,12 @@
           date: '6/13 (日)',
           title: '哥本哈根 → 米蘭 MXP → 飛抵南義巴里',
           isAdjusted: false,
-          stayLabel: '巴里｜bariairport (已確認)',
+          stayLabel: '巴里｜bariairport 3間 (已確認)',
           stayClass: 'stay-bari',
-          logistics: '🏨 今晚住 bariairport (3間)，明天換到 Hotel Excelsior Bari。米蘭轉瑞安是另外開票，SAS 抵達到起飛建議至少留 4 小時。',
+          logistics: '✈️ 深夜 23:45 抵達巴里，請先通知 bariairport 晚到入住。SAS 與 easyJet 若分開購票，MXP 需重新託運並換到第二航廈。',
           activities: [
-            { time: '白天', title: '哥本哈根 CPH → 米蘭馬爾彭薩 MXP（SAS 航空）', note: '於 MXP 機場領取行李並重新辦理瑞安航空登機與託運。' },
-            { time: '晚間', title: '米蘭 MXP → 巴里 BRI（瑞安航空 FR 278，23:10 抵達）', note: '已提前預約巴里機場接機包車（6人+6件大行李）直達公寓入住。' }
+            { time: '17:00', title: '哥本哈根 CPH → 米蘭 MXP T1（SAS SK687，19:10 抵達）', note: 'MXP 領行李，搭接駁車到 T2，重新託運 easyJet（約 21:25 前完成，以航空公司公告為準）。' },
+            { time: '22:05', title: '米蘭 MXP T2 → 巴里 BRI（easyJet U23531，23:45 抵達）', note: '接機後入住 bariairport。' }
           ]
         },
         {
@@ -1298,9 +1263,9 @@
           date: '6/14 (一)',
           title: '【調整日】巴里基地一日遊：懸崖海灘 & 蘑菇屋聚落',
           isAdjusted: true,
-          stayLabel: '巴里｜Hotel Excelsior Bari (已確認)',
+          stayLabel: '巴里｜Hotel Excelsior Bari 3間 (已確認)',
           stayClass: 'stay-bari',
-          logistics: '🧳 今日換飯店：早上從 bariairport 退房，先到 Hotel Excelsior Bari 寄放 6 件大行李，再出發一日遊。包車時請先告知司機加這一站。',
+          logistics: '🧳 換飯店日：從 bariairport 退房，先把 6 件大行李送到 Hotel Excelsior 寄放，再出發一日遊（請包車司機一併安排）。',
           activities: [
             { time: '09:00', title: '出發前往波利尼亞諾阿馬雷 (Polignano a Mare)', note: '車程約 35 分鐘。走訪著名的 Lama Monachile 懸崖峽灣海灘、老城區白牆巷弄與海景露台拍照。' },
             { time: '12:30', title: '老城海鮮午餐 或 洞穴餐廳外圍景觀巡禮', note: '品嚐普利亞特色生食海鮮或義式帕尼尼、手工冰淇淋。' },
@@ -1312,80 +1277,88 @@
           date: '6/15 (二)',
           title: '【調整日】巴里 → 馬泰拉石窟古城 (Matera)',
           isAdjusted: true,
-          stayLabel: '馬泰拉｜Al Primo Vico (已訂 6/15–6/16)',
+          stayLabel: '馬泰拉｜Al Primo Vico 3間 (已確認)',
           stayClass: 'stay-matera',
-          logistics: '🧳 今日由 6 人包車從 Hotel Excelsior Bari 直送馬泰拉（約 1 小時），請司機開至離洞穴飯店最近的平面道路卸行李。',
+          logistics: '🧳 住宿與行李提醒：Al Primo Vico 6/15–6/16 已確認。今日由 6 人包車從巴里公寓直送馬泰拉（約 1 小時），請司機開至離洞穴飯店最近的平面道路卸行李。',
           activities: [
             { time: '09:30', title: '退房並搭乘 6 人包車前往馬泰拉', note: '直接將 6 件大行李載至馬泰拉飯店寄放，免去窄軌私鐵搬運行李上下樓梯的辛苦。' },
             { time: '11:30', title: '探索 Sasso Barisano 石窟區與馬泰拉主教堂', note: '漫步千年石灰岩山城，參觀 Palombaro Lungo 地下蓄水池並登高俯瞰薩西石窟地貌。' },
             { time: '16:00', title: '漫步 Sasso Caveoso 洞穴區 & Murgia Timone 觀景台夜景', note: '傍晚時分石窟燈火陸續亮起，欣賞馬泰拉最魔幻的日落與萬家燈火夜景。' }
           ]
         },
-        {
-          dayNum: 6,
-          date: '6/16 (三)',
-          title: '【最新調整】馬泰拉 → 那不勒斯 (Napoli) 老城與披薩巡禮',
-          isAdjusted: true,
-          stayLabel: '那不勒斯｜H22 Hotel (已確認)',
-          stayClass: 'stay-napoli',
-          logistics: '🚌 上午搭 Miccolis / MarinoBus 直達巴士往那不勒斯（約 3.5–4 小時，亦可包 8–9 人座車直送）。抵達後前往 H22 Hotel 入住或寄放行李。',
-          activities: [
-            { time: '08:30', title: '退房並搭乘直達長途巴士（或包車）從馬泰拉前往那不勒斯', note: '約中午 12:30 左右抵達那不勒斯，先至飯店辦理入住或寄放 6 件大行李。' },
-            { time: '14:30', title: '那不勒斯歷史老城區 (Spaccanapoli) & 聖塞維諾小堂', note: '漫步世界遺產老城區、聖誕巷 (Via San Gregorio Armeno)，品嚐現烤 Sfogliatella 貝殼千層酥與義式濃縮咖啡。' },
-            { time: '17:30', title: '新堡 (Castel Nuovo)、翁貝托一世拱廊街 & 普雷比席特廣場', note: '傍晚散步至蛋堡海濱遠眺維蘇威火山，晚餐大啖世界遺產正宗拿坡里窯烤瑪格麗特披薩（如 Da Michele 或 Sorbillo）。' }
-          ]
-        },
-        {
-          dayNum: 7,
-          date: '6/17 (四)',
-          title: '【調整日】那不勒斯 → 龐貝古城 → 南下蘇連多 (Sorrento)',
-          isAdjusted: true,
-          stayLabel: '蘇連多｜Marziale Luxury Apartment (已確認)',
-          stayClass: 'stay-sorrento',
-          logistics: '🚐 建議 6 人包車：那不勒斯 → 龐貝（行李留車上，需先向司機確認可等候）→ 蘇連多。若改搭私鐵：龐貝入口寄物以付費估算，超大行李先寫信詢問。',
-          activities: [
-            { time: '09:00', title: '包車從那不勒斯飯店赴龐貝', note: '退房後 6 件行李隨車，約定參觀後的上車地點。' },
-            { time: '09:45', title: '參觀龐貝古城遺址 (Parco Archeologico di Pompei)', note: '重點參觀廣場 (Forum)、大劇場、阿波羅神殿、浴場與秘儀莊園（約 3 小時，務必防曬補水）。' },
-            { time: '14:00', title: '包車南下蘇連多 (Sorrento)', note: '入住後逛塔索廣場、檸檬酒商店與海濱懸崖日落。' }
-          ]
-        },
-        {
-          dayNum: 8,
-          date: '6/18 (五)',
-          title: '【調整日】蘇連多 ↔ 卡普里島 (Capri) 跳島一日遊',
-          isAdjusted: true,
-          stayLabel: '蘇連多｜Marziale Luxury Apartment (已確認・第2晚)',
-          stayClass: 'stay-sorrento',
-          logistics: '⛴️ 旺季訂票提醒：6 月中旬為卡普里旺季，務必提前線上預訂蘇連多 Marina Piccola 港口出發的來回高速渡輪票（船程僅 25 分鐘）。',
-          activities: [
-            { time: '08:30', title: '蘇連多港口搭高速渡輪前往卡普里島 Marina Grande', note: '登島後若海象允許，優先至碼頭右側購買藍洞 (Grotta Azzurra) 接駁船票。' },
-            { time: '11:30', title: '前往山城 Anacapri 搭乘單人景觀纜車 (Seggiovia)', note: '登上全島最高點 Monte Solaro 索拉羅山，360 度俯瞰拿坡里灣與情人岩。' },
-            { time: '14:30', title: 'Capri 鎮翁貝托一世廣場 & 奧古斯都花園', note: '欣賞克虜伯盤山道與 Faraglioni 情人岩經典視角，17:30 搭船返回蘇連多享用海鮮晚餐。' }
-          ]
-        },
-        {
-          dayNum: 9,
-          date: '6/19 (六)',
-          title: '【調整日】阿瑪菲海岸全程渡輪跳島 → 薩萊諾搭夜行臥鋪火車',
-          isAdjusted: true,
-          stayLabel: '夜行臥鋪火車｜Intercity Notte 1955 (3間雙人包廂)',
-          stayClass: 'stay-train',
-          logistics: '⛴️ 建議另包車把 6 件大行李從蘇連多直送薩萊諾，人輕裝搭船。蘇連多→波西塔諾需搭 NLG、Positano Jet 等（非 Travelmar）。海象不佳常停航，要備陸路方案。夜車時刻以開賣公告為準。',
-          activities: [
-            { time: '09:30', title: '渡輪：蘇連多 → 波西塔諾 (Positano)', note: '行李由包車直送薩萊諾。漫步彩色山城、聖母升天教堂與 Spiaggia Grande 海灘。' },
-            { time: '13:30', title: '搭渡輪：波西塔諾 → 阿瑪菲 (Amalfi)', note: '船程僅 15 分鐘。參觀阿瑪菲主教座堂、品嚐超巨型阿瑪菲檸檬冰沙（可依體力決定是否搭公車上 Ravello）。' },
-            { time: '17:30', title: '搭末班渡輪：阿瑪菲 → 薩萊諾 (Salerno)', note: '約 18:10 抵達薩萊諾，與行李包車會合（或先取回行李寄放車站），晚餐並補給隔日早餐。' },
-            { time: '23:14', title: '搭乘義鐵 Intercity Notte 夜行臥鋪火車南下西西里', note: '預訂 3 間雙人臥鋪包廂。發車時間為暫定，2027 年班表公布後再確認。' }
-          ]
-        },
+      {
+        dayNum: 6,
+        date: '6/16 (三)',
+        title: '馬泰拉 → 龐貝古城 → 蘇連多',
+        isAdjusted: true,
+        stayLabel: '蘇連多｜Casa Sorrentina 2間 (已預訂)',
+        stayClass: 'stay-sorrento',
+        logistics: '🚐 NCC 長軸 8–9 人座包車：6 件大行李鎖後車廂，逛龐貝時司機全程守車。只背 30×30×15cm 內小包入園，護照正本核對實名門票。',
+        activities: [
+          { time: '08:00', title: '包車從馬泰拉出發前往龐貝', note: '車程約 3 小時，建議準時出發。' },
+          { time: '11:00', title: '參觀龐貝古城 (Porta Marina 入口)', note: '約 2.5 小時；實名限流門票請先上官網預訂。' },
+          { time: '13:30', title: '龐貝鎮午餐', note: 'Ventuno grammi 或 Bistrot Fratelli Cannavacciuolo。' },
+          { time: '15:00', title: '前往蘇連多辦理入住', note: '約 45 分鐘。' },
+          { time: '17:30', title: 'Villa Comunale 公園看火山夕陽、Corso Italia 晚餐', note: '21:00 前返回住宿。' }
+        ]
+      },
+      {
+        dayNum: 7,
+        date: '6/17 (四)',
+        title: '阿瑪菲海岸精華一日遊',
+        isAdjusted: true,
+        stayLabel: '蘇連多｜Casa Sorrentina 續住第2晚',
+        stayClass: 'stay-sorrento',
+        logistics: '🚐 NCC 私人包車一日遊（約 9–10 小時），無大行李輕裝日。',
+        activities: [
+          { time: '08:30', title: '蘇連多出發前往波西塔諾', note: '約 1 小時。' },
+          { time: '09:30', title: '波西塔諾階梯山城與大海灘', note: '漫步至 11:00。' },
+          { time: '11:00', title: '福羅瑞峽灣大橋 (Fiordo di Furore) 快拍', note: '停靠約 10 分鐘，依現場可否停車。' },
+          { time: '11:45', title: '阿瑪菲主教座堂、手工紙店、海鮮午餐', note: '停留至 14:30。' },
+          { time: '14:30', title: '拉維洛 Ravello 別墅花園', note: '魯佛羅或辛波乃別墅。' },
+          { time: '16:45', title: '返回蘇連多市區晚餐', note: '約 18:15 抵達。' }
+        ]
+      },
+      {
+        dayNum: 8,
+        date: '6/18 (五)',
+        title: '蘇連多晨間 → 拿坡里老城巡禮',
+        isAdjusted: true,
+        stayLabel: '拿坡里｜H22 Hotel 3間 (已確認)',
+        stayClass: 'stay-napoli',
+        logistics: '🚐 NCC 單程接駁（約 1 小時 15 分），蘇連多飯店門口直達拿坡里住宿，免搬行李。',
+        activities: [
+          { time: '09:00', title: '喬凡娜女王浴場散步、採買檸檬伴手禮', note: '至 11:30。' },
+          { time: '11:30', title: '退房並包車前往拿坡里，飯店放行李', note: '約 12:45 抵達。' },
+          { time: '14:00', title: '正宗拿坡里披薩', note: 'Da Michele 或 Sorbillo。' },
+          { time: '15:30', title: '翁貝托一世拱廊、平民表決廣場、新堡、蛋堡海濱', note: '至 19:00。' },
+          { time: '19:30', title: '拿坡里傳統晚餐', note: '至 21:30。' }
+        ]
+      },
+      {
+        dayNum: 9,
+        date: '6/19 (六)',
+        title: '拿坡里深度遊 → 夜行臥鋪火車赴西西里',
+        isAdjusted: true,
+        stayLabel: '夜行臥鋪火車｜Intercity Notte 1955 (3間雙人包廂)',
+        stayClass: 'stay-train',
+        logistics: '🧳 白天行李寄放飯店櫃檯，傍晚分搭 2 台計程車到 Napoli Centrale。約 23:06 發車、隔日 06:47 抵 Taormina-Giardini（2027 時刻表公布後再確認）。',
+        activities: [
+          { time: '09:30', title: '拿坡里國家考古博物館 (MANN)', note: '龐貝真品壁畫與馬賽克。' },
+          { time: '12:30', title: 'Spaccanapoli 老城午餐＋現烤貝殼酥', note: '至 14:30。' },
+          { time: '15:00', title: '聖塞維諾小堂《蒙紗的基督》或地下城導覽', note: '小堂須提早預約時段。' },
+          { time: '17:30', title: '回飯店領行李，車站周邊晚餐與採買', note: '分搭 2 台計程車。' },
+          { time: '23:06', title: '搭乘 Intercity Notte 1955 臥鋪火車', note: '21:30 起進站候車；直達西西里。' }
+        ]
+      },
         {
           dayNum: 10,
           date: '6/20 (日)',
           title: '【調整日】凌晨火車渡輪橫渡海峽 → 陶爾米納山城 (Taormina)',
           isAdjusted: true,
-          stayLabel: '陶爾米納｜Innpiero (已確認)',
+          stayLabel: '陶爾米納｜Innpiero 3間 (已確認)',
           stayClass: 'stay-taormina',
-          logistics: '🚕 上山交通：凌晨火車會在 Villa San Giovanni 駛上火車渡輪橫渡墨西拿海峽（有興趣可起床觀賞奇景）。約 06:30–07:00 抵達山腳下的 Taormina-Giardini 站，6 人帶行李直接叫 2 台計程車上山至飯店寄放最省力！',
+          logistics: '🚕 上山交通：凌晨火車會在 Villa San Giovanni 駛上火車渡輪橫渡墨西拿海峽（有興趣可起床觀賞奇景）。約 06:47 抵達山腳下的 Taormina-Giardini 站，6 人帶行李直接叫 2 台計程車上山至飯店寄放最省力！',
           activities: [
             { time: '07:15', title: '抵達陶爾米納山城並寄放行李、享用西西里早餐', note: '推薦品嚐經典 Granita 冰沙配熱呼呼的 Brioche 圓麵包。' },
             { time: '09:30', title: '參觀古希臘露天劇場 (Teatro Antico di Taormina)', note: '趁早光線最佳時入場，以愛奧尼亞海與埃特納火山為背景的千年劇場遺址。' },
@@ -1397,7 +1370,7 @@
           date: '6/21 (一)',
           title: '【調整日】陶爾米納 → 卡塔尼亞市集巡禮 → 傍晚直達巴士赴巴勒莫',
           isAdjusted: true,
-          stayLabel: '巴勒莫｜White (已確認)',
+          stayLabel: '巴勒莫｜White 3間 (已確認)',
           stayClass: 'stay-palermo',
           logistics: '🚌 零浪費行李動線：上午搭國鐵到 Catania Centrale（約 45 分鐘），直接把 6 件行李寄放在車站內或正對面 Via Archimede 的 SAIS 巴士總站旁。傍晚取行李過馬路即上 SAIS 直達巴士赴巴勒莫（約 2 小時 40 分），提前卡位讓隔天巴勒莫觀光超充裕！',
           activities: [
@@ -1414,7 +1387,7 @@
           isAdjusted: true,
           stayLabel: '米蘭｜Easylife - Schiaparelli 2 (已訂第1晚)',
           stayClass: 'stay-milan',
-          logistics: '✈️ 航班與機場提醒：行李退房後寄放巴勒莫飯店，16:45 領行李搭機場巴士或機場快線前往 PMO 機場（約 45–50 分鐘）。ITA Airways AZ1790（約 19:20–20:10 起飛）降落於米蘭市區旁的「利納特機場 LIN」，搭地鐵 M4 線或包車 20 分鐘即達米蘭公寓！',
+          logistics: '✈️ 航班與機場提醒：行李退房後寄放巴勒莫飯店，16:45 領行李搭機場巴士或機場快線前往 PMO 機場（約 45–50 分鐘）。ITA Airways AZ1790（19:20 起飛、20:55 抵達）降落於米蘭市區旁的「利納特機場 LIN」，搭地鐵 M4 線或包車 20 分鐘即達米蘭公寓！',
           activities: [
             { time: '09:00', title: '諾曼王宮 (Palazzo dei Normanni) & 帕拉提那禮拜堂', note: '欣賞拜占庭、諾曼與阿拉伯藝術融合的璀璨金色馬賽克壁畫（建議提前預約門票）。' },
             { time: '11:30', title: '巴勒莫主教座堂 (Cattedrale di Palermo) & 四首歌廣場', note: '參觀融合多文明建築風格的大教堂，並走訪巴洛克式四首歌廣場與普雷托利亞噴泉。' },
@@ -1455,8 +1428,8 @@
           stayClass: 'stay-transit',
           logistics: '',
           activities: [
-            { time: '上午', title: '前往米蘭馬爾彭薩機場 (MXP) 辦理退稅與登機', note: '預留充足時間辦理義大利與歐盟商品退稅。' },
-            { time: '下午', title: '米蘭 MXP → 哥本哈根 CPH → 東京羽田 HND（SAS 航空）', note: '經哥本哈根順暢轉機飛返東京。' }
+            { time: '06:00', title: '出發前往米蘭 MXP T1，辦理退稅與登機', note: '09:20 起飛，建議 07:00 前到機場。' },
+            { time: '09:20', title: 'MXP → CPH（SK684）→ 東京羽田（SK983）', note: '11:25 抵 CPH，12:45 轉機，6/26 07:55 抵羽田。' }
           ]
         },
         {
@@ -1468,40 +1441,40 @@
           stayClass: 'stay-transit',
           logistics: '',
           activities: [
-            { time: '白天', title: '抵達東京羽田 HND → 轉乘長榮航空 BR189 返回台北松山 TSA', note: '圓滿結束 16 天南義與西西里島跨區壯遊！' }
+            { time: '10:50', title: '東京羽田 HND → 台北松山 TSA（長榮 BR189）', note: '07:55 抵羽田，13:30 抵台北。' }
           ]
         }
       ],
       hotels: [
         { id: 's1', dates: '6/11 – 6/12', nights: 1, city: '東京羽田', name: '東橫INN 東京羽田機場2號店', room: '雙人房 x 3間', breakfast: '含早餐', status: 'confirmed', statusText: '已確認無需變動', currency: 'JPY', amount: 39000 },
         { id: 's2', dates: '6/12 – 6/13', nights: 1, city: '哥本哈根', name: '尼波城市酒店 City Hotel Nebo', room: '雙人房 x 3間', breakfast: '含早餐', status: 'confirmed', statusText: '已確認無需變動', currency: 'EUR', amount: 540 },
-        { id: 's3', dates: '6/13 – 6/14', nights: 1, city: '巴里 Bari', name: 'bariairport', room: '3間客房', breakfast: '未確認', status: 'confirmed', statusText: '已確認（可免費取消）', currency: 'TWD', amount: 9798 },
-        { id: 's3b', dates: '6/14 – 6/15', nights: 1, city: '巴里 Bari', name: 'Hotel Excelsior Bari - by Farace Hotels', room: '3間客房', breakfast: '未確認', status: 'confirmed', statusText: '已確認（可免費取消）', currency: 'TWD', amount: 18790 },
-        { id: 's4', dates: '6/15 – 6/16', nights: 1, city: '馬泰拉 Matera', name: 'Al Primo Vico', room: '洞穴套房 x 3間', breakfast: '含早餐', status: 'confirmed', statusText: '已訂 6/15–6/16（6位成人、3間）', currency: 'TWD', amount: 11593 },
-        { id: 's5', dates: '6/16 – 6/17', nights: 1, city: '那不勒斯 Napoli', name: 'H22 Hotel', room: '3間客房', breakfast: '未確認', status: 'confirmed', statusText: '已確認（可免費取消）', currency: 'TWD', amount: 12626 },
-        { id: 's6', dates: '6/17 – 6/19', nights: 2, city: '蘇連多 Sorrento', name: 'Marziale Luxury Apartment', room: '公寓（房型待確認）', breakfast: '未確認', status: 'confirmed', statusText: '已確認（可免費取消）', currency: 'TWD', amount: 31277 },
+        { id: 's3', dates: '6/13 – 6/14', nights: 1, city: '巴里 Bari', name: 'bariairport', room: '客房 x 3間', breakfast: '依訂房確認單', status: 'confirmed', statusText: '🟢 已確認 (免費取消)', currency: 'TWD', amount: 9798 },
+        { id: 's3b', dates: '6/14 – 6/15', nights: 1, city: '巴里 Bari', name: 'Hotel Excelsior Bari', room: '客房 x 3間', breakfast: '依訂房確認單', status: 'confirmed', statusText: '🟢 已確認 (免費取消)', currency: 'TWD', amount: 18790 },
+        { id: 's4', dates: '6/15 – 6/16', nights: 1, city: '馬泰拉 Matera', name: 'Al Primo Vico', room: '客房 x 3間', breakfast: '依訂房確認單', status: 'confirmed', statusText: '🟢 已確認 (免費取消)', currency: 'TWD', amount: 11593 },
+        { id: 's5', dates: '6/16 – 6/18', nights: 2, city: '蘇連多 Sorrento', name: 'Casa Sorrentina', room: '客房 x 2間 (6人，待核對床位)', breakfast: '依訂房確認單', status: 'confirmed', statusText: '🟢 已預訂', currency: 'TWD', amount: 32948 },
+      { id: 's6', dates: '6/18 – 6/19', nights: 1, city: '拿坡里 Napoli', name: 'H22 Hotel', room: '客房 x 3間', breakfast: '依訂房確認單', status: 'confirmed', statusText: '🟢 已確認 (免費取消)', currency: 'TWD', amount: 12626 },
         { id: 's7', dates: '6/19 – 6/20', nights: 1, city: '夜行臥鋪火車', name: 'Trenitalia Intercity Notte 1955', room: 'Vagone Letto 雙人臥鋪包廂 x 3間', breakfast: '含簡易早餐', status: 'pending', statusText: '🔵 待搶訂 (費用計入交通表 t10)', currency: 'EUR', amount: 0 },
-        { id: 's8', dates: '6/20 – 6/21', nights: 1, city: '陶爾米納 Taormina', name: 'Innpiero', room: '3間客房', breakfast: '未確認', status: 'confirmed', statusText: '已確認（可免費取消）', currency: 'TWD', amount: 12290 },
-        { id: 's9', dates: '6/21 – 6/22', nights: 1, city: '巴勒莫 Palermo', name: 'White', room: '3間客房', breakfast: '未確認', status: 'confirmed', statusText: '已確認（可免費取消）', currency: 'TWD', amount: 10492 },
+        { id: 's8', dates: '6/20 – 6/21', nights: 1, city: '陶爾米納 Taormina', name: 'Innpiero', room: '客房 x 3間', breakfast: '依訂房確認單', status: 'confirmed', statusText: '🟢 已確認 (免費取消)', currency: 'TWD', amount: 12290 },
+        { id: 's9', dates: '6/21 – 6/22', nights: 1, city: '巴勒莫 Palermo', name: 'White', room: '客房 x 3間', breakfast: '依訂房確認單', status: 'confirmed', statusText: '🟢 已確認 (免費取消)', currency: 'TWD', amount: 10492 },
         { id: 's10', dates: '6/22 – 6/25', nights: 3, city: '米蘭 Milan', name: 'Easylife - Milano - Schiaparelli 2', room: '6人設計公寓', breakfast: '不含', status: 'confirmed', statusText: '已確認無需變動', currency: 'EUR', amount: 1180 }
       ],
       flights: [
-        { id: 'f1', date: '6/11–6/13 & 6/25–6/26', route: 'TSA ⇄ HND ⇄ CPH ⇄ MXP', airline: '長榮航空 + 北歐航空 SAS', note: '國際線來回聯程機票（已開票）', status: 'confirmed', statusText: '已確認', currency: 'TWD', amount: 288000 },
-        { id: 'f2', date: '6/13 (日)', route: '米蘭 MXP → 巴里 BRI', airline: '瑞安航空 Ryanair FR 278', note: '21:35 起飛 / 23:10 抵達（含6件20kg託運）', status: 'confirmed', statusText: '已確認', currency: 'EUR', amount: 480 },
-        { id: 'f3', date: '6/22 (二)', route: '巴勒莫 PMO → 米蘭 LIN', airline: '義大利航空 ITA Airways AZ1790', note: '約 19:20–20:10 起飛（降落市區 LIN 機場，含6件託運）', status: 'pending', statusText: '🔵 新路線待訂', currency: 'EUR', amount: 660 },
+        { id: 'f1', date: '6/11–6/13 & 6/25–6/26', route: 'TSA ⇄ HND ⇄ CPH ⇄ MXP', airline: '長榮航空 + 北歐航空 SAS', note: 'BR190／SK984／SK687／SK684／SK983／BR189（已出票，訂單 ORD0033685241）', status: 'confirmed', statusText: '已出票', currency: 'TWD', amount: 681192 },
+        { id: 'f2', date: '6/13 (日)', route: '米蘭 MXP T2 → 巴里 BRI', airline: 'easyJet U23531', note: '22:05–23:45；Flex＋23kg 託運，每人 €113.75，未下訂。原紀錄 Ryanair FR278 若已付款勿重複購買', status: 'pending', statusText: '🔵 待訂票', currency: 'EUR', amount: 682.5 },
+        { id: 'f3', date: '6/22 (二)', route: '巴勒莫 PMO → 米蘭 LIN', airline: 'ITA Airways AZ1790', note: '19:20–20:55；商務艙 Z、每人 23kg 1 件、不可退票，每人 TWD 5,681，未下訂', status: 'pending', statusText: '🔵 待訂票', currency: 'TWD', amount: 34086 },
         { id: 'f4', date: '原計劃取消', route: '卡塔尼亞 CTA → 那不勒斯 → 米蘭', airline: '原內陸段航班調整取消', note: '改由陸海路線一路向南，西西里由巴勒莫直飛米蘭', status: 'cancelled', statusText: '已取消/無需購買', currency: 'EUR', amount: 0 }
       ],
       ground: [
         { id: 't1', date: '6/11–6/13 & 6/25–6/26', route: '東京羽田＆哥本哈根機場市區火車', note: '6人交通卡 / 單程票估算', currency: 'EUR', amount: 150 },
-        { id: 't2', date: '6/13 (日)', route: '巴里機場 BRI → bariairport (6人夜間接機包車)', note: '23:10 深夜抵達，已預約賓士 8 人座箱型車', currency: 'EUR', amount: 95 },
-        { id: 't3', date: '6/14 (一)', route: '【包車】巴里 ↔ Polignano a Mare ↔ Alberobello 一日遊', note: '8 小時 6 人包車；出發前先到 Hotel Excelsior Bari 寄放行李（含此站需重新確認報價）', currency: 'EUR', amount: 420 },
-        { id: 't4', date: '6/15 (二)', route: '【包車】Hotel Excelsior Bari → 馬泰拉石窟飯店點對點接送', note: '約 1 小時車程，直送離洞穴飯店最近處卸6件大行李', currency: 'EUR', amount: 160 },
-        { id: 't5', date: '6/16 (三)', route: '馬泰拉 → 那不勒斯 (Miccolis / MarinoBus 直達巴士)', note: '6人車票＋大件行李，約 3.5–4 小時直達那不勒斯（若改包車約 €450）', currency: 'EUR', amount: 165 },
-        { id: 't6', date: '6/17 (四)', route: '【包車】那不勒斯 → 龐貝古城（行李隨車）→ 蘇連多', note: '⚠️ 待報價，金額仍是原私鐵估值', currency: 'EUR', amount: 75 },
-        { id: 't7', date: '6/18 (五)', route: '蘇連多 ↔ 卡普里島來回高速渡輪 + 島上公車/纜車', note: '6人來回船票（約 €42/人）＋島上交通（藍洞另計）', currency: 'EUR', amount: 360 },
-        { id: 't8', date: '6/19 (六)', route: '阿瑪菲海岸渡輪 (蘇連多→波西塔諾→阿瑪菲→薩萊諾)', note: '首段非 Travelmar；金額為估算', currency: 'EUR', amount: 310 },
-        { id: 't9', date: '6/19 (六)', route: '【包車】6 件大行李 蘇連多 → 薩萊諾直送', note: '⚠️ 待報價，金額仍是原寄物估值', currency: 'EUR', amount: 90 },
-        { id: 't10', date: '6/19 (六)', route: '義鐵 Intercity Notte 1955 夜行臥鋪火車 (薩萊諾 → 陶爾米納)', note: '預訂 3 間雙人獨立臥鋪包廂 Vagone Letto（含火車渡輪過海峽）', currency: 'EUR', amount: 540 },
+        { id: 't2', date: '6/13 (日)', route: '巴里機場 BRI → bariairport (6人夜間接駁)', note: '23:45 抵達，接機時間需配合新航班', currency: 'EUR', amount: 95 },
+        { id: 't3', date: '6/14 (一)', route: '【包車】巴里 ↔ Polignano a Mare ↔ Alberobello 一日遊', note: '8 小時 6 人包車含司機油資，免轉車且行李留飯店', currency: 'EUR', amount: 420 },
+        { id: 't4', date: '6/15 (二)', route: '【包車】巴里公寓 → 馬泰拉石窟飯店點對點接送', note: '約 1 小時車程，直送離洞穴飯店最近處卸6件大行李', currency: 'EUR', amount: 160 },
+        { id: 't5', date: '6/16 (三)', route: '【包車】馬泰拉 → 龐貝 (停留) → 蘇連多', note: 'NCC 8–9 人座長軸，6人＋6件 28–29 吋行李，司機守車。費用為粗估', currency: 'EUR', amount: 650 },
+        { id: 't6', date: '6/17 (四)', route: '【包車】阿瑪菲海岸一日遊', note: '約 9–10 小時，無大行李。費用為粗估', currency: 'EUR', amount: 550 },
+        { id: 't7', date: '6/18 (五)', route: '【包車】蘇連多 → 拿坡里飯店', note: '約 1 小時 15 分，點對點。費用為粗估', currency: 'EUR', amount: 180 },
+        { id: 't8', date: '6/19 (六)', route: '拿坡里飯店 → 中央車站 (計程車 2 台)', note: '含大行李。費用為粗估', currency: 'EUR', amount: 40 },
+        { id: 't9', date: '6/16 (三)', route: '龐貝古城門票 6 人', note: '實名限流，官網預訂。費用為粗估', currency: 'EUR', amount: 120 },
+        { id: 't10', date: '6/19 (六)', route: '義鐵 Intercity Notte 1955 臥鋪 (拿坡里 → 陶爾米納)', note: '預訂 3 間雙人臥鋪包廂 Vagone Letto', currency: 'EUR', amount: 540 },
         { id: 't11', date: '6/20 (日)', route: 'Taormina-Giardini 車站 ↔ 陶爾米納市區計程車 + 美麗島纜車', note: '上下山 2 台計程車接駁＋6人纜車來回票', currency: 'EUR', amount: 110 },
         { id: 't12', date: '6/21 (一)', route: '陶爾米納 → 卡塔尼亞國鐵 + 車站行李寄放', note: '6人火車票（約 €5.5/人）＋6件行李寄放', currency: 'EUR', amount: 75 },
         { id: 't13', date: '6/21 (一)', route: '卡塔尼亞 → 巴勒莫 SAIS Autolinee 直達長途巴士', note: '6人車票（約 €14.5/人），約 2 小時 40 分直達巴勒莫', currency: 'EUR', amount: 90 },
@@ -1509,22 +1482,17 @@
         { id: 't15', date: '6/23–6/25', route: '米蘭地鐵 48h 券 + 科莫湖來回火車渡輪 + 赴 MXP 機場快線', note: '6人市區與科莫湖一日遊交通總計', currency: 'EUR', amount: 240 }
       ],
       todos: [
-        { id: 'td0a', group: '🔥 優先處理：已訂住宿改期與新住宿預訂', text: '記下巴里、馬泰拉訂房的免費取消期限', due: '立即處理', done: false },
-        { id: 'td0b', group: '🔥 優先處理：已訂住宿改期與新住宿預訂', text: '取得 6/17 龐貝段與 6/19 行李直送包車報價', due: '出發前 3–4 個月', done: false },
-        { id: 'td0c', group: '🔥 優先處理：已訂住宿改期與新住宿預訂', text: '向渡輪公司確認大行李規定，並準備停航的陸路備案', due: '出發前 1–2 個月', done: false },
-        { id: 'td0d', group: '🔥 優先處理：已訂住宿改期與新住宿預訂', text: '夜車搶不到或取消的備案：查那不勒斯飛西西里航班', due: '夜車開賣時', done: false },
-        { id: 'td0e', group: '🔥 優先處理：已訂住宿改期與新住宿預訂', text: '查 ETIAS 是否已上路、投保旅遊險（含延誤與行李）', due: '出發前 3 個月', done: false },
-        { id: 'td1', group: '🔥 優先處理：已訂住宿改期與新住宿預訂', text: '確認原 Enea Luxury Apartments 訂房已取消（已改訂 bariairport 與 Excelsior）', due: '立即處理', done: false },
-        { id: 'td2', group: '🔥 優先處理：已訂住宿改期與新住宿預訂', text: '馬泰拉 Al Primo Vico 已改為 6/15–6/16（1 晚）', due: '立即處理', done: true },
-        { id: 'td3', group: '🔥 優先處理：已訂住宿改期與新住宿預訂', text: '那不勒斯 6/16–6/17 已訂 H22 Hotel', due: '出發前 4–6 個月', done: true },
-        { id: 'td4', group: '🔥 優先處理：已訂住宿改期與新住宿預訂', text: '蘇連多 6/17–6/19 已訂 Marziale Luxury Apartment', due: '出發前 4–6 個月', done: true },
-        { id: 'td5', group: '🔥 優先處理：已訂住宿改期與新住宿預訂', text: '陶爾米納 6/20–6/21 已訂 Innpiero', due: '出發前 4–6 個月', done: true },
-        { id: 'td6', group: '🔥 優先處理：已訂住宿改期與新住宿預訂', text: '巴勒莫 6/21–6/22 已訂 White', due: '出發前 4–6 個月', done: true },
-        { id: 'td7', group: '🚄 關鍵跨區車票與機票搶訂', text: '搶訂 6/19 義鐵 Intercity Notte 1955（薩萊諾→陶爾米納）3 間雙人獨立臥鋪包廂 Vagone Letto', due: '出發前 90–120 天開放即搶', done: false },
+        { id: 'td1', group: '🔥 優先處理：已訂住宿改期與新住宿預訂', text: '取消舊訂房 Enea Luxury Apartments（已改訂 bariairport＋Excelsior）', due: '立即處理', done: false },
+        { id: 'td2', group: '🔥 優先處理：已訂住宿改期與新住宿預訂', text: '馬泰拉 Al Primo Vico 6/15–6/16（3 間）已確認', due: '已完成', done: true },
+        { id: 'td3', group: '🔥 優先處理：已訂住宿改期與新住宿預訂', text: '拿坡里 H22 Hotel 已訂（6/18–6/19，3 間）；確認可寄放行李至傍晚', due: '出發前確認', done: false },
+        { id: 'td4', group: '🔥 優先處理：已訂住宿改期與新住宿預訂', text: 'Casa Sorrentina 已訂 2 間：確認可入住 6 人及床位配置', due: '儘快', done: false },
+        { id: 'td5', group: '🔥 優先處理：已訂住宿改期與新住宿預訂', text: '陶爾米納 Innpiero 6/20–6/21（3 間）已確認', due: '已完成', done: true },
+        { id: 'td6', group: '🔥 優先處理：已訂住宿改期與新住宿預訂', text: '巴勒莫 White 6/21–6/22（3 間）已確認', due: '已完成', done: true },
+        { id: 'td7', group: '🚄 關鍵跨區車票與機票搶訂', text: '搶訂 6/19 義鐵 Intercity Notte 1955（拿坡里→陶爾米納）3 間雙人臥鋪包廂', due: '出發前 90–120 天開放即搶', done: false },
         { id: 'td8', group: '🚄 關鍵跨區車票與機票搶訂', text: '預訂 6/22 義大利航空 ITA Airways AZ1790（巴勒莫 PMO → 米蘭 LIN）6 人機票含託運行李', due: '出發前 3–5 個月', done: false },
-        { id: 'td9', group: '🚄 關鍵跨區車票與機票搶訂', text: '預訂 6/16 Miccolis / MarinoBus 直達長途巴士（馬泰拉 → 那不勒斯，6 人座＋大件行李）', due: '出發前 60–90 天', done: false },
+        { id: 'td9', group: '🚄 關鍵跨區車票與機票搶訂', text: '預訂龐貝古城門票（6/16）與聖塞維諾小堂（6/19 下午）', due: '出發前 60–90 天', done: false },
         { id: 'td10', group: '⛴️ 渡輪、包車與熱門景點門票', text: '確認 6/14（巴里雙鎮一日遊）與 6/15（巴里→馬泰拉）6 人賓士箱型車包車報價', due: '出發前 2–3 個月', done: false },
-        { id: 'td11', group: '⛴️ 渡輪、包車與熱門景點門票', text: '預訂 6/18 卡普里島來回渡輪 ＆ 6/19 阿瑪菲海岸三段渡輪（首段非 Travelmar）', due: '出發前 30–60 天', done: false },
+        { id: 'td11', group: '⛴️ 渡輪、包車與熱門景點門票', text: '預訂 6/16、6/17、6/18 三趟 NCC 包車（註明 6 人＋6 件大行李、司機守車）', due: '出發前 30–60 天', done: false },
         { id: 'td12', group: '⛴️ 渡輪、包車與熱門景點門票', text: '預約 6/22 巴勒莫帕拉提那禮拜堂 ＆ 6/23 米蘭《最後的晚餐》＋米蘭大教堂登頂門票', due: '依官網開放日搶訂', done: false }
       ]
     };
@@ -1535,9 +1503,9 @@
     let mapRegionMode = 'all';
     let selectedStopId = 'stop4';
     let editingTarget = null;
-    const GOOGLE_MAPS_KEY = 'AIzaSyDZj0mWhm6VRO_dD0kBTa2bzNQdvSPXK2I';
-    let gMap = null, gInfo = null;
-    let gMarkers = {};
+    let leafletMap = null;
+    let leafletMarkers = {};
+    let currentTileLayer = null;
     let currentMapMode = 'street';
 
     // 義大利境內站點真實經緯度 (lat, lng) 與簡易示意圖相對座標 (x, y)
@@ -1545,7 +1513,7 @@
       {
         id: 'stop1', seq: 1, name: '米蘭 MXP', en: 'Milan Malpensa', lat: 45.6301, lng: 8.7255, x: 155, y: 82,
         days: 'D3 (6/13) 轉機', dayNum: 3, region: 'north', stay: false,
-        transportToNext: '✈️ 瑞安航空 FR 278 直飛巴里（1h40m）',
+        transportToNext: '✈️ easyJet U23531 直飛巴里（1h40m）',
         desc: '由哥本哈根飛抵米蘭 MXP 後，晚間轉乘瑞安航空飛往南義普利亞首府巴里。',
         hotelRef: '過境轉機點'
       },
@@ -1553,8 +1521,8 @@
         id: 'stop2', seq: 2, name: '巴里 Bari', en: 'Puglia Base', lat: 41.1171, lng: 16.8719, x: 405, y: 295,
         days: 'D3–D4 (6/13–6/15 住2晚)', dayNum: 4, region: 'south', stay: true,
         transportToNext: '🚐 6人包車往返雙鎮一日遊（單程約 35m）',
-        desc: '普利亞大區基地！6/14 先把大行李寄放到當晚飯店，再輕裝出發一日遊。',
-        hotelRef: 'bariairport (6/13)、Hotel Excelsior Bari (6/14)'
+        desc: '普利亞大區基地！6 件大行李全留巴里公寓，輕裝出發一日遊。',
+        hotelRef: 'bariairport（6/13）＋ Hotel Excelsior（6/14）'
       },
       {
         id: 'stop3', seq: 3, name: '波利尼亞諾', en: 'Polignano a Mare', lat: 40.9961, lng: 17.2181, x: 448, y: 312,
@@ -1575,86 +1543,70 @@
         days: 'D5 (6/15–6/16 住1晚)', dayNum: 5, region: 'south', stay: true,
         transportToNext: '🚌 Miccolis/MarinoBus 直達巴士赴那不勒斯（約 3.5–4h）',
         desc: '跨越巴西利卡塔大區邊界，千年石灰岩洞穴石窟古城，日落與萬家燈火夜景絕美。',
-        hotelRef: 'Al Primo Vico（6/15–6/16）'
+        hotelRef: 'Al Primo Vico（已確認 6/15–6/16）'
       },
       {
-        id: 'stop6', seq: 6, name: '那不勒斯 Napoli', en: 'Naples', lat: 40.8518, lng: 14.2681, x: 266, y: 326,
-        days: 'D6 (6/16–6/17 住1晚)', dayNum: 6, region: 'south', stay: true,
-        transportToNext: '🚆 Circumvesuviana 私鐵南下龐貝（約 35m）',
-        desc: '西岸坎帕尼亞首府，下午漫步歷史老城區、新堡、拱廊街並享用正宗窯烤披薩。',
-        hotelRef: 'H22 Hotel（6/16–6/17）'
+        id: 'stop6', seq: 6, name: '龐貝古城', en: 'Pompei', lat: 40.7462, lng: 14.4989, x: 288, y: 345,
+        days: 'D6 中午 (6/16)', dayNum: 6, region: 'south', stay: false,
+        transportToNext: '🚐 包車前往蘇連多（約 45m）',
+        desc: '實名制古城遺址，行李留車上由司機看守。',
+        hotelRef: '中途停靠參觀'
       },
       {
-        id: 'stop7', seq: 7, name: '龐貝古城', en: 'Pompei', lat: 40.7462, lng: 14.4989, x: 288, y: 345,
-        days: 'D7 上午 (6/17)', dayNum: 7, region: 'south', stay: false,
-        transportToNext: '🚆 續搭私鐵沿拿坡里灣南下蘇連多（約 35m）',
-        desc: '位於維蘇威火山山腳下，入口與車站均設有行李寄放處，參觀後順路南下不走回頭路。',
-        hotelRef: '中途停靠參觀（當晚宿蘇連多）'
+        id: 'stop7', seq: 7, name: '蘇連多 Sorrento', en: 'Sorrento', lat: 40.6263, lng: 14.3758, x: 274, y: 368,
+        days: 'D6–D8 (6/16–6/18 住2晚)', dayNum: 6, region: 'south', stay: true,
+        transportToNext: '🚐 包車沿阿瑪菲海岸一日遊',
+        desc: '懸崖海景與檸檬之鄉。',
+        hotelRef: 'Casa Sorrentina（已訂 6/16–6/18）'
       },
       {
-        id: 'stop8', seq: 8, name: '蘇連多 Sorrento', en: 'Sorrento Peninsula', lat: 40.6263, lng: 14.3758, x: 274, y: 368,
-        days: 'D7–D8 (6/17–6/19 住2晚)', dayNum: 7, region: 'south', stay: true,
-        transportToNext: '⛴️ 高速渡輪 25 分鐘跳島卡普里（D8 往返）',
-        desc: '蘇連多半島門戶，懸崖海景與檸檬酒之鄉，作為卡普里與阿瑪菲海岸跳島基地。',
-        hotelRef: 'Marziale Luxury Apartment（6/17–6/19）'
-      },
-      {
-        id: 'stop9', seq: 9, name: '卡普里島 Capri', en: 'Capri Island', lat: 40.5532, lng: 14.2222, x: 242, y: 382,
-        days: 'D8 全日 (6/18)', dayNum: 8, region: 'south', stay: false,
-        transportToNext: '⛴️ 傍晚渡輪返回蘇連多，D9 啟程阿瑪菲海岸渡輪線',
-        desc: '位於蘇連多半島西側外海，走訪藍洞、Anacapri 索拉羅山單人纜車與奧古斯都花園。',
+        id: 'stop8', seq: 8, name: '阿瑪菲海岸', en: 'Amalfi Coast', lat: 40.634, lng: 14.6027, x: 312, y: 374,
+        days: 'D7 全日 (6/17)', dayNum: 7, region: 'south', stay: false,
+        transportToNext: '🚐 返回蘇連多，隔日包車往拿坡里',
+        desc: '波西塔諾、阿瑪菲、拉維洛包車一日遊。',
         hotelRef: '當日往返（宿蘇連多）'
       },
       {
-        id: 'stop10', seq: 10, name: '波西塔諾 & 阿瑪菲', en: 'Positano & Amalfi', lat: 40.6281, lng: 14.4850, x: 300, y: 374,
-        days: 'D9 白天 (6/19)', dayNum: 9, region: 'south', stay: false,
-        transportToNext: '⛴️ 末班渡輪東行至薩萊諾（約 40m）',
-        desc: '阿瑪菲海岸南側最精華兩座垂直彩色山城，全程搭渡輪避開夏季海岸公路大塞車。',
-        hotelRef: '沿海渡輪跳島（行李包車直送薩萊諾）'
+        id: 'stop9', seq: 9, name: '拿坡里 Napoli', en: 'Naples', lat: 40.8518, lng: 14.2681, x: 266, y: 326,
+        days: 'D8–D9 (6/18–6/19)', dayNum: 8, region: 'south', stay: true,
+        transportToNext: '🚆 夜行臥鋪 ICN 1955 前往陶爾米納',
+        desc: '老城、考古博物館與披薩；6/19 晚上車。',
+        hotelRef: 'H22 Hotel（已確認 6/18–6/19）'
       },
       {
-        id: 'stop11', seq: 11, name: '薩萊諾 Salerno', en: 'Salerno Night Train', lat: 40.6824, lng: 14.7681, x: 325, y: 363,
-        days: 'D9 晚間 (6/19 23:14發車)', dayNum: 9, region: 'south', stay: true,
-        transportToNext: '🚆 義鐵 Intercity Notte 1955 臥鋪火車渡輪過海峽',
-        desc: '阿瑪菲海岸東端交通樞紐，海濱晚餐後搭乘夜行臥鋪火車南下，凌晨連火車駛上渡輪橫渡海峽！',
-        hotelRef: '義鐵夜行臥鋪包廂 Vagone Letto × 3 間'
-      },
-      {
-        id: 'stop12', seq: 12, name: '陶爾米納', en: 'Taormina', lat: 37.8516, lng: 15.2853, x: 342, y: 505,
+        id: 'stop12', seq: 10, name: '陶爾米納', en: 'Taormina', lat: 37.8516, lng: 15.2853, x: 342, y: 505,
         days: 'D10 (6/20–6/21 住1晚)', dayNum: 10, region: 'south', stay: true,
         transportToNext: '🚆 國鐵沿西西里東岸南下卡塔尼亞（約 45m）',
         desc: '西西里東岸懸崖山城，古希臘露天劇場遠眺埃特納火山與愛奧尼亞海、美麗島沙洲。',
-        hotelRef: 'Innpiero（6/20–6/21）'
+        hotelRef: 'Innpiero（已確認 6/20–6/21）'
       },
       {
-        id: 'stop13', seq: 13, name: '卡塔尼亞 Catania', en: 'Catania', lat: 37.5079, lng: 15.0830, x: 332, y: 534,
+        id: 'stop13', seq: 11, name: '卡塔尼亞 Catania', en: 'Catania', lat: 37.5079, lng: 15.0830, x: 332, y: 534,
         days: 'D11 白天 (6/21)', dayNum: 11, region: 'south', stay: false,
         transportToNext: '🚌 18:00 SAIS 直達巴士橫跨西西里赴巴勒莫（2h40m）',
         desc: '埃特納火山腳下的巴洛克黑岩城市，逛熱鬧魚市場、大象噴泉與享用西西里炸飯糰。',
         hotelRef: '車站寄放行李，傍晚巴士赴巴勒莫'
       },
       {
-        id: 'stop14', seq: 14, name: '巴勒莫 → 米蘭 LIN', en: 'Palermo → Milan LIN', lat: 38.1157, lng: 13.3615, x: 222, y: 492,
+        id: 'stop14', seq: 12, name: '巴勒莫 → 米蘭 LIN', en: 'Palermo → Milan LIN', lat: 38.1157, lng: 13.3615, x: 222, y: 492,
         days: 'D11晚–D14 (6/21–6/25)', dayNum: 12, region: 'south', stay: true,
         transportToNext: '✈️ 6/22 晚班機 ITA AZ1790 直飛米蘭 LIN 機場（1h35m）',
         desc: '西西里首府文化巡禮（諾曼王宮、主教座堂、馬西莫劇院），6/22 晚間直飛回米蘭市區並遊科莫湖。',
-        hotelRef: 'White（6/21–6/22）｜6/22–25 米蘭公寓（已訂）'
+        hotelRef: '6/21 巴勒莫 White（已確認）｜6/22–25 米蘭公寓（已訂）'
       }
     ];
 
     const MAP_SEGMENTS = [
-      { from: 'stop1', to: 'stop2', mode: 'flight', label: 'FR 278' },
+      { from: 'stop1', to: 'stop2', mode: 'flight', label: 'U23531' },
       { from: 'stop2', to: 'stop3', mode: 'road', label: '包車' },
       { from: 'stop3', to: 'stop4', mode: 'road', label: '包車' },
       { from: 'stop4', to: 'stop2', mode: 'road', label: '' },
       { from: 'stop2', to: 'stop5', mode: 'road', label: '包車 1h' },
-      { from: 'stop5', to: 'stop6', mode: 'road', label: '直達巴士' },
-      { from: 'stop6', to: 'stop7', mode: 'road', label: '私鐵 35m' },
-      { from: 'stop7', to: 'stop8', mode: 'road', label: '私鐵 35m' },
-      { from: 'stop8', to: 'stop9', mode: 'ferry', label: '渡輪 25m' },
-      { from: 'stop8', to: 'stop10', mode: 'ferry', label: '渡輪跳島' },
-      { from: 'stop10', to: 'stop11', mode: 'ferry', label: '渡輪' },
-      { from: 'stop11', to: 'stop12', mode: 'train', label: '夜車渡輪' },
+      { from: 'stop5', to: 'stop6', mode: 'road', label: '包車' },
+      { from: 'stop6', to: 'stop7', mode: 'road', label: '包車' },
+      { from: 'stop7', to: 'stop8', mode: 'road', label: '包車一日遊' },
+      { from: 'stop7', to: 'stop9', mode: 'road', label: '包車 1h15' },
+      { from: 'stop9', to: 'stop12', mode: 'train', label: '夜車渡輪' },
       { from: 'stop12', to: 'stop13', mode: 'road', label: '國鐵 45m' },
       { from: 'stop13', to: 'stop14', mode: 'road', label: 'SAIS 巴士' },
       { from: 'stop14', to: 'stop1', mode: 'flight', label: 'AZ1790 返米蘭' }
@@ -1662,21 +1614,21 @@
 
     // 每日簡易版結構化對照表（與完整行程同步連動）
     const QUICK_DAILY_META = [
-      { dayNum: 1, routeBrief: '台北松山 TSA → 東京羽田 HND（過境轉機）', transportBrief: '長榮 BR190（16:00–20:10）＋ 羽田機場免費接駁巴士', hotelId: 's1', customState: 'green', stateText: '🟢 已訂確認', roomText: '雙人房 × 3 間（含早餐）' },
+      { dayNum: 1, routeBrief: '台北松山 TSA → 東京羽田 HND（過境轉機）', transportBrief: '長榮 BR190（16:20–20:20）＋ 羽田機場免費接駁巴士', hotelId: 's1', customState: 'green', stateText: '🟢 已訂確認', roomText: '雙人房 × 3 間（含早餐）' },
       { dayNum: 2, routeBrief: '東京羽田 HND → 哥本哈根 CPH（蒂沃利花園／新港散步）', transportBrief: '北歐航空 SAS 商務艙直飛 ＋ 機場火車 15 分鐘進中央車站', hotelId: 's2', customState: 'green', stateText: '🟢 已訂確認', roomText: '雙人房 × 3 間（含早餐）' },
-      { dayNum: 3, routeBrief: '哥本哈根 CPH → 米蘭 MXP → 飛抵南義巴里 BRI', transportBrief: 'SAS 飛米蘭轉瑞安航空 FR 278（23:10 抵巴里）＋ 預約 6 人夜間包車接機', hotelId: 's3', customState: 'green', stateText: '🟢 已確認', roomText: '3間客房' },
-      { dayNum: 4, routeBrief: '【調整核心】巴里基地一日遊：Polignano 懸崖海灘 ＆ Alberobello 蘑菇屋', transportBrief: '行李先寄放當晚飯店，6 人包車一日遊', hotelId: 's3b', customState: 'green', stateText: '🟢 已確認', roomText: '3間客房' },
-      { dayNum: 5, routeBrief: '【調整核心】巴里 → 馬泰拉 Sassi 石窟古城日落與萬家燈火夜景', transportBrief: '上午 6 人包車點對點直送（約 1 小時），請司機開至離洞穴飯店最近平面處卸行李', hotelId: 's4', customState: 'green', stateText: '🟢 已訂', roomText: '3間客房' },
-      { dayNum: 6, routeBrief: '【最新調整】馬泰拉 → 那不勒斯老城區、新堡與正宗拿坡里披薩', transportBrief: '上午搭 Miccolis / MarinoBus 直達長途巴士（約 3.5–4 小時，或包箱型車）直達那不勒斯', hotelId: 's5', customState: 'green', stateText: '🟢 已確認', roomText: '3間客房' },
-      { dayNum: 7, routeBrief: '【調整核心】那不勒斯 → 龐貝古城遺址 → 南下蘇連多懸崖日落', transportBrief: '6 人包車走那不勒斯→龐貝→蘇連多，行李隨車（待報價）', hotelId: 's6', customState: 'green', stateText: '🟢 已確認', roomText: '整戶公寓（房型待確認）' },
-      { dayNum: 8, routeBrief: '【調整核心】蘇連多 ↔ 卡普里島跳島（藍洞／索拉羅山纜車／奧古斯都花園）', transportBrief: '蘇連多 Marina Piccola 搭高速渡輪來回（單程 25 分鐘，旺季務必先訂船票）＋ 島上公車纜車', hotelId: 's6', customState: 'green', stateText: '🟢 已確認', roomText: '整戶公寓（房型待確認）' },
-      { dayNum: 9, routeBrief: '【調整核心】阿瑪菲海岸渡輪跳島（波西塔諾→阿瑪菲→薩萊諾）→ 夜行臥鋪', transportBrief: '大行李包車直送薩萊諾（待報價）；人搭渡輪；晚上搭夜車（時刻待公告）', hotelId: 's7', customState: 'blue', stateText: '🔵 夜行臥鋪火車', roomText: 'Vagone Letto 雙人臥鋪包廂 × 3 間' },
-      { dayNum: 10, routeBrief: '【調整核心】凌晨火車渡輪過海峽 → 陶爾米納古希臘劇場 ＆ 美麗島', transportBrief: '火車駛上渡輪橫渡墨西拿海峽，06:30 抵山腳車站轉 2 台計程車上山（約 15 分鐘）寄行李', hotelId: 's8', customState: 'green', stateText: '🟢 已確認', roomText: '3間客房' },
-      { dayNum: 11, routeBrief: '【調整核心】陶爾米納 → 卡塔尼亞魚市場巡禮 → 傍晚巴士跨島赴巴勒莫', transportBrief: '上午國鐵 45 分鐘赴卡塔尼亞（行李寄車站）；18:00 搭對面 SAIS 直達巴士 2h40m 赴巴勒莫', hotelId: 's9', customState: 'green', stateText: '🟢 已確認', roomText: '3間客房' },
-      { dayNum: 12, routeBrief: '【調整核心】巴勒莫諾曼王宮 ＆ 大教堂 → 晚班機 AZ1790 直飛米蘭 LIN', transportBrief: '16:45 搭機場巴士/快線 45 分鐘赴 PMO 機場；ITA AZ1790（約 19:30 起飛）降落市區 LIN 機場', hotelId: 's10', customState: 'green', stateText: '🟢 已訂確認（第1晚）', roomText: 'Easylife 6人設計公寓' },
+      { dayNum: 3, routeBrief: '哥本哈根 CPH → 米蘭 MXP → 飛抵南義巴里 BRI', transportBrief: 'SK687（17:00–19:10）轉 easyJet U23531（22:05–23:45，待訂）＋ 夜間接駁', hotelId: 's3', customState: 'green', stateText: '🟢 已訂確認', roomText: 'bariairport × 3 間' },
+      { dayNum: 4, routeBrief: '巴里一日遊：Polignano ＆ Alberobello', transportBrief: '行李先送 Excelsior，再搭 6 人包車約 8 小時往返', hotelId: 's3b', customState: 'green', stateText: '🟢 已訂確認', roomText: 'Excelsior × 3 間' },
+      { dayNum: 5, routeBrief: '【調整核心】巴里 → 馬泰拉 Sassi 石窟古城日落與萬家燈火夜景', transportBrief: '上午 6 人包車點對點直送（約 1 小時），請司機開至離洞穴飯店最近平面處卸行李', hotelId: 's4', customState: 'green', stateText: '🟢 已訂確認', roomText: 'Al Primo Vico × 3 間' },
+      { dayNum: 6, routeBrief: '馬泰拉 → 龐貝古城 → 蘇連多', transportBrief: 'NCC 包車跨城接駁（行李留車上）', hotelId: 's5', customState: 'green', stateText: '🟢 已預訂', roomText: 'Casa Sorrentina × 2 間' },
+      { dayNum: 7, routeBrief: '阿瑪菲海岸：波西塔諾→阿瑪菲→拉維洛', transportBrief: 'NCC 包車一日遊（約 9–10 小時）', hotelId: 's5', customState: 'green', stateText: '🟢 已預訂', roomText: 'Casa Sorrentina × 2 間' },
+      { dayNum: 8, routeBrief: '蘇連多晨間 → 拿坡里老城與披薩', transportBrief: 'NCC 包車單程接駁（約 1 小時 15 分）', hotelId: 's6', customState: 'green', stateText: '🟢 已訂確認', roomText: 'H22 Hotel × 3 間' },
+      { dayNum: 9, routeBrief: '考古博物館、老城、聖塞維諾小堂 → 夜行臥鋪', transportBrief: '計程車 2 台至車站；約 23:06 ICN 1955', hotelId: 's7', customState: 'blue', stateText: '🔵 夜行臥鋪火車', roomText: '雙人臥鋪包廂 × 3 間' },
+      { dayNum: 10, routeBrief: '【調整核心】凌晨火車渡輪過海峽 → 陶爾米納古希臘劇場 ＆ 美麗島', transportBrief: '火車駛上渡輪橫渡墨西拿海峽，06:47 抵山腳車站轉 2 台計程車上山（約 15 分鐘）寄行李', hotelId: 's8', customState: 'green', stateText: '🟢 已訂確認', roomText: 'Innpiero × 3 間' },
+      { dayNum: 11, routeBrief: '【調整核心】陶爾米納 → 卡塔尼亞魚市場巡禮 → 傍晚巴士跨島赴巴勒莫', transportBrief: '上午國鐵 45 分鐘赴卡塔尼亞（行李寄車站）；18:00 搭對面 SAIS 直達巴士 2h40m 赴巴勒莫', hotelId: 's9', customState: 'green', stateText: '🟢 已訂確認', roomText: 'White × 3 間' },
+      { dayNum: 12, routeBrief: '【調整核心】巴勒莫諾曼王宮 ＆ 大教堂 → 晚班機 AZ1790 直飛米蘭 LIN', transportBrief: '16:45 搭機場巴士/快線 45 分鐘赴 PMO 機場；ITA AZ1790（19:20 起飛）降落市區 LIN 機場', hotelId: 's10', customState: 'green', stateText: '🟢 已訂確認（第1晚）', roomText: 'Easylife 6人設計公寓' },
       { dayNum: 13, routeBrief: '米蘭大教堂登頂、艾曼紐二世迴廊 ＆《最後的晚餐》藝術巡禮', transportBrief: '米蘭市區地鐵／步行（務必提前官網搶訂《最後的晚餐》預約時段）', hotelId: 's10', customState: 'green', stateText: '🟢 已訂確認（第2晚）', roomText: 'Easylife 6人設計公寓' },
       { dayNum: 14, routeBrief: '科莫湖 Lake Como 一日遊（瓦倫納 Varenna ＆ 貝拉焦 Bellagio）', transportBrief: '米蘭中央車站搭區間火車 1 小時抵瓦倫納 ＋ 科莫湖中區渡輪跳島來回', hotelId: 's10', customState: 'green', stateText: '🟢 已訂確認（第3晚）', roomText: 'Easylife 6人設計公寓' },
-      { dayNum: 15, routeBrief: '米蘭馬爾彭薩 MXP 退稅 → 哥本哈根 CPH 轉機飛返東京', transportBrief: '米蘭中央車站搭 Malpensa Express 機場快線 ＋ SAS 航空長程段返亞洲', hotelId: null, customState: 'gray', stateText: '✈️ 機上過夜', roomText: 'SAS 跨洲長程航班' },
+      { dayNum: 15, routeBrief: '米蘭馬爾彭薩 MXP 退稅 → 哥本哈根 CPH 轉機飛返東京', transportBrief: '清晨約 06:00 搭 Malpensa Express 或包車；SK684 09:20 起飛', hotelId: null, customState: 'gray', stateText: '✈️ 機上過夜', roomText: 'SAS 跨洲長程航班' },
       { dayNum: 16, routeBrief: '抵達東京羽田 HND → 轉機返抵台北松山 TSA 甜蜜的家', transportBrief: '羽田機場轉機 ＋ 長榮航空 BR189 飛返台北松山機場', hotelId: null, customState: 'gray', stateText: '🏠 圓滿返抵台北', roomText: '結束 16 日壯遊' }
     ];
 
@@ -1686,6 +1638,63 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.days) && Array.isArray(parsed.hotels)) {
+            // 套用已確認的拿坡里訂房，保留其他已存的修改
+            const h = parsed.hotels.find(x => x.id === 's6');
+            if (h && h.status === 'pending') {
+              Object.assign(h, DEFAULT_DATA.hotels.find(x => x.id === 's6'));
+              const d = parsed.days.find(x => x.dayNum === 8);
+              if (d) d.stayLabel = DEFAULT_DATA.days.find(x => x.dayNum === 8).stayLabel;
+              const t = (parsed.todos || []).find(x => x.id === 'td3');
+              if (t) Object.assign(t, DEFAULT_DATA.todos.find(x => x.id === 'td3'));
+            }
+            const m = parsed.hotels.find(x => x.id === 's4');
+            if (m && m.status === 'modify') {
+              Object.assign(m, DEFAULT_DATA.hotels.find(x => x.id === 's4'));
+              const d = parsed.days.find(x => x.dayNum === 5);
+              const n = DEFAULT_DATA.days.find(x => x.dayNum === 5);
+              if (d) Object.assign(d, { stayLabel: n.stayLabel, logistics: n.logistics });
+              const t = (parsed.todos || []).find(x => x.id === 'td2');
+              if (t) Object.assign(t, DEFAULT_DATA.todos.find(x => x.id === 'td2'));
+            }
+            [['s8', 10, 'td5'], ['s9', 11, 'td6']].forEach(([sid, dn, tid]) => {
+              const x = parsed.hotels.find(v => v.id === sid);
+              if (!x || x.status !== 'pending') return;
+              Object.assign(x, DEFAULT_DATA.hotels.find(v => v.id === sid));
+              const d = parsed.days.find(v => v.dayNum === dn);
+              if (d) d.stayLabel = DEFAULT_DATA.days.find(v => v.dayNum === dn).stayLabel;
+              const t = (parsed.todos || []).find(v => v.id === tid);
+              if (t) Object.assign(t, DEFAULT_DATA.todos.find(v => v.id === tid));
+            });
+            const c = parsed.hotels.find(v => v.id === 's5');
+            if (c && c.status === 'pending') {
+              Object.assign(c, DEFAULT_DATA.hotels.find(v => v.id === 's5'));
+              [6, 7].forEach(dn => {
+                const d = parsed.days.find(v => v.dayNum === dn);
+                if (d) d.stayLabel = DEFAULT_DATA.days.find(v => v.dayNum === dn).stayLabel;
+              });
+              const t = (parsed.todos || []).find(v => v.id === 'td4');
+              if (t) Object.assign(t, DEFAULT_DATA.todos.find(v => v.id === 'td4'));
+            }
+            const b = parsed.hotels.findIndex(v => v.id === 's3');
+            if (b >= 0 && parsed.hotels[b].status === 'modify') {
+              const def = (list, id) => DEFAULT_DATA[list].find(v => v.id === id);
+              parsed.hotels.splice(b, 1, { ...def('hotels', 's3') }, { ...def('hotels', 's3b') });
+              ['f2', 'f3'].forEach(id => Object.assign((parsed.flights || []).find(v => v.id === id) || {}, def('flights', id)));
+              [3, 4].forEach(n => {
+                const i = parsed.days.findIndex(v => v.dayNum === n);
+                if (i >= 0) parsed.days[i] = JSON.parse(JSON.stringify(DEFAULT_DATA.days.find(v => v.dayNum === n)));
+              });
+              Object.assign((parsed.todos || []).find(v => v.id === 'td1') || {}, def('todos', 'td1'));
+              Object.assign((parsed.ground || []).find(v => v.id === 't2') || {}, def('ground', 't2'));
+            }
+            const f1 = (parsed.flights || []).find(v => v.id === 'f1');
+            if (f1 && f1.amount === 288000) {
+              Object.assign(f1, DEFAULT_DATA.flights.find(v => v.id === 'f1'));
+              [1, 2, 3, 15, 16].forEach(n => {
+                const i = parsed.days.findIndex(v => v.dayNum === n);
+                if (i >= 0) parsed.days[i] = JSON.parse(JSON.stringify(DEFAULT_DATA.days.find(v => v.dayNum === n)));
+              });
+            }
             return parsed;
           }
         }
@@ -1718,7 +1727,8 @@
           renderSchematicSvg();
         } else {
           setTimeout(() => {
-            initGoogleMap();
+            initLeafletMap();
+            if (leafletMap) leafletMap.invalidateSize();
           }, 60);
         }
       }
@@ -1782,37 +1792,63 @@
       toast._timer = setTimeout(() => toast.classList.remove('show'), 2600);
     }
 
-    // Google 地圖與簡易示意圖雙模式
-    function focusRegion() {
-      if (!gMap) return;
-      const south = mapRegionMode === 'south';
-      gMap.setCenter(south ? { lat: 39.45, lng: 15.35 } : { lat: 41.8, lng: 13.5 });
-      gMap.setZoom(south ? 7 : 6);
-    }
-
+    // Google Maps 風格真實互動地圖（Leaflet + OpenStreetMap / CartoDB）與簡易示意圖雙模式
     function filterMapRegion(mode, btn) {
       mapRegionMode = mode;
       document.querySelectorAll('#tab-map .filter-pills .pill').forEach(p => p.classList.remove('active'));
       if (btn) btn.classList.add('active');
-      if (currentMapMode === 'schematic') renderSchematicSvg();
-      else focusRegion();
+      if (currentMapMode === 'schematic') {
+        renderSchematicSvg();
+      } else if (leafletMap) {
+        if (mode === 'south') {
+          leafletMap.flyTo([39.45, 15.35], 7, { duration: 0.9 });
+        } else {
+          leafletMap.flyTo([41.8, 13.5], 6, { duration: 0.9 });
+        }
+      }
     }
 
     function switchMapTile(styleType) {
       currentMapMode = styleType;
       const realDiv = document.getElementById('realGoogleStyleMap');
       const svgDiv = document.getElementById('schematicSvgWrapper');
-      const btns = { street: 'btnMapStyleStreet', terrain: 'btnMapStyleTerrain', schematic: 'btnMapStyleSchematic' };
-      Object.entries(btns).forEach(([k, id]) => {
-        const b = document.getElementById(id);
-        if (b) { b.style.background = k === styleType ? 'var(--navy)' : ''; b.style.color = k === styleType ? '#fff' : ''; }
+      const btnStreet = document.getElementById('btnMapStyleStreet');
+      const btnTerrain = document.getElementById('btnMapStyleTerrain');
+      const btnSchematic = document.getElementById('btnMapStyleSchematic');
+
+      [btnStreet, btnTerrain, btnSchematic].forEach(b => {
+        if (b) { b.style.background = ''; b.style.color = ''; }
       });
-      const schematic = styleType === 'schematic';
-      if (realDiv) realDiv.style.display = schematic ? 'none' : 'block';
-      if (svgDiv) svgDiv.style.display = schematic ? 'flex' : 'none';
-      if (schematic) { renderSchematicSvg(); return; }
-      initGoogleMap();
-      if (gMap) gMap.setMapTypeId(styleType === 'terrain' ? 'terrain' : 'roadmap');
+
+      if (styleType === 'schematic') {
+        if (realDiv) realDiv.style.display = 'none';
+        if (svgDiv) svgDiv.style.display = 'flex';
+        if (btnSchematic) { btnSchematic.style.background = 'var(--navy)'; btnSchematic.style.color = '#fff'; }
+        renderSchematicSvg();
+        return;
+      }
+
+      if (svgDiv) svgDiv.style.display = 'none';
+      if (realDiv) realDiv.style.display = 'block';
+      initLeafletMap();
+      if (leafletMap) leafletMap.invalidateSize();
+
+      if (!leafletMap || typeof L === 'undefined') return;
+      if (currentTileLayer) leafletMap.removeLayer(currentTileLayer);
+
+      if (styleType === 'terrain') {
+        currentTileLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+          maxZoom: 17,
+          attribution: '&copy; OpenStreetMap &copy; OpenTopoMap'
+        }).addTo(leafletMap);
+        if (btnTerrain) { btnTerrain.style.background = 'var(--navy)'; btnTerrain.style.color = '#fff'; }
+      } else {
+        currentTileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap &copy; CARTO'
+        }).addTo(leafletMap);
+        if (btnStreet) { btnStreet.style.background = 'var(--navy)'; btnStreet.style.color = '#fff'; }
+      }
     }
 
     function renderSchematicSvg() {
@@ -1876,77 +1912,110 @@
       `;
     }
 
-    function loadGoogleMaps() {
-      if (document.getElementById('gmapsScript')) return;
-      const el = document.createElement('script');
-      el.id = 'gmapsScript';
-      el.async = true;
-      el.src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_MAPS_KEY}&loading=async&language=zh-TW&callback=onGoogleMapsReady`;
-      el.onerror = () => { el.remove(); switchMapTile('schematic'); };
-      document.head.appendChild(el);
-    }
-    window.onGoogleMapsReady = () => { if (currentMapMode !== 'schematic') switchMapTile(currentMapMode); };
-    window.gm_authFailure = () => {
-      switchMapTile('schematic');
-      alert('Google 地圖金鑰驗證失敗，已改顯示簡易示意圖。請檢查 API 啟用、帳單與網址限制。');
-    };
-
-    function initGoogleMap() {
+    function initLeafletMap() {
       const container = document.getElementById('realGoogleStyleMap');
-      if (!container || gMap) return;
-      if (!window.google || !google.maps || !google.maps.Map) { loadGoogleMaps(); return; }
+      if (!container || typeof L === 'undefined') return;
+      if (leafletMap) return;
 
-      gMap = new google.maps.Map(container, { center: { lat: 41.8, lng: 13.5 }, zoom: 6, streetViewControl: false });
-      gInfo = new google.maps.InfoWindow();
+      leafletMap = L.map('realGoogleStyleMap', {
+        center: [41.8, 13.5],
+        zoom: 6,
+        zoomControl: true
+      });
+
+      currentTileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap &copy; CARTO'
+      }).addTo(leafletMap);
+
       const stopMap = Object.fromEntries(MAP_STOPS.map(s => [s.id, s]));
-      const colors = { flight: '#0284C7', ferry: '#0D9488', train: '#7C3AED' };
 
+      // 繪製各段交通路線
       MAP_SEGMENTS.forEach(seg => {
-        const s1 = stopMap[seg.from], s2 = stopMap[seg.to];
+        const s1 = stopMap[seg.from];
+        const s2 = stopMap[seg.to];
         if (!s1 || !s2) return;
-        const color = colors[seg.mode] || '#EA4335';
-        const dashed = !!colors[seg.mode];
-        new google.maps.Polyline({
-          map: gMap,
-          path: [{ lat: s1.lat, lng: s1.lng }, { lat: s2.lat, lng: s2.lng }],
-          strokeColor: color,
-          strokeWeight: 3.5,
-          strokeOpacity: dashed ? 0 : 0.88,
-          icons: dashed ? [{ icon: { path: 'M 0,-1 0,1', strokeOpacity: 0.9, scale: 3 }, offset: '0', repeat: '14px' }] : []
-        });
+
+        let color = '#EA4335';
+        let dashArray = null;
+        let weight = 3.5;
+
+        if (seg.mode === 'flight') {
+          color = '#0284C7';
+          dashArray = '8, 8';
+          weight = 2.8;
+        } else if (seg.mode === 'ferry') {
+          color = '#0D9488';
+          dashArray = '5, 6';
+          weight = 3.5;
+        } else if (seg.mode === 'train') {
+          color = '#7C3AED';
+          dashArray = '10, 5';
+          weight = 3.8;
+        }
+
+        const line = L.polyline([[s1.lat, s1.lng], [s2.lat, s2.lng]], {
+          color,
+          weight,
+          opacity: 0.88,
+          dashArray
+        }).addTo(leafletMap);
+
+        if (seg.label) {
+          line.bindTooltip(seg.label, { sticky: true, className: 'gmap-tooltip' });
+        }
       });
 
+      // 繪製 Google Maps 風格編號地標
       MAP_STOPS.forEach(stop => {
-        const marker = new google.maps.Marker({
-          map: gMap,
-          position: { lat: stop.lat, lng: stop.lng },
-          title: `${stop.seq}. ${stop.name}`,
-          label: { text: String(stop.seq), color: '#fff', fontWeight: '700' }
+        const iconHtml = `<div class="gmap-pin ${stop.stay ? 'stay' : 'visit'} ${stop.id === selectedStopId ? 'active' : ''}" id="pin-${stop.id}">${stop.seq}</div>`;
+        const customIcon = L.divIcon({
+          html: iconHtml,
+          className: '',
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
         });
-        marker.addListener('click', () => { selectMapStop(stop.id, false); openStopInfo(stop); });
-        gMarkers[stop.id] = marker;
-      });
-      focusRegion();
-    }
 
-    function openStopInfo(stop) {
-      const q = encodeURIComponent(`${stop.lat},${stop.lng}`);
-      gInfo.setContent(`<div style="max-width:240px;color:#1F2937">
-        <b>${stop.seq}. ${escapeHtml(stop.name)}</b><br>${escapeHtml(stop.days)}<br>${escapeHtml(stop.desc)}<br>
-        <span style="color:#0F766E">${escapeHtml(stop.transportToNext)}</span><br>
-        <a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">在 Google 地圖開啟</a></div>`);
-      gInfo.open({ map: gMap, anchor: gMarkers[stop.id] });
+        const marker = L.marker([stop.lat, stop.lng], { icon: customIcon })
+          .addTo(leafletMap)
+          .bindTooltip(`${stop.seq}. ${stop.name}`, {
+            permanent: false,
+            direction: 'top',
+            offset: [0, -12],
+            className: 'gmap-tooltip'
+          })
+          .bindPopup(`
+            <div style="min-width:210px; font-family:inherit;">
+              <div style="font-size:11px; font-weight:700; color:#EA4335;">第 ${stop.seq} 站 ｜ ${escapeHtml(stop.days)}</div>
+              <div style="font-size:15px; font-weight:800; color:#1B365D; margin:2px 0 6px;">${escapeHtml(stop.name)}</div>
+              <div style="font-size:12px; color:#374151; line-height:1.45; margin-bottom:6px;">${escapeHtml(stop.desc)}</div>
+              <div style="font-size:11.5px; color:#0F766E; font-weight:600;">${escapeHtml(stop.transportToNext)}</div>
+            </div>
+          `);
+
+        marker.on('click', () => {
+          selectMapStop(stop.id, false);
+        });
+
+        leafletMarkers[stop.id] = marker;
+      });
     }
 
     function selectMapStop(stopId, flyToMarker = true) {
       selectedStopId = stopId;
+      document.querySelectorAll('.gmap-pin').forEach(el => el.classList.remove('active'));
+      const activePin = document.getElementById(`pin-${stopId}`);
+      if (activePin) activePin.classList.add('active');
+
       const stop = MAP_STOPS.find(s => s.id === stopId);
       if (currentMapMode === 'schematic') {
         renderSchematicSvg();
-      } else if (stop && gMap && flyToMarker) {
-        gMap.panTo({ lat: stop.lat, lng: stop.lng });
-        gMap.setZoom(stop.id === 'stop1' ? 8 : 9);
-        openStopInfo(stop);
+      } else if (stop && leafletMap && flyToMarker) {
+        const targetZoom = stop.id === 'stop1' ? 8 : 9;
+        leafletMap.flyTo([stop.lat, stop.lng], targetZoom, { duration: 0.85 });
+        if (leafletMarkers[stopId]) {
+          leafletMarkers[stopId].openPopup();
+        }
       }
       renderMapMode();
     }
@@ -2198,35 +2267,20 @@
 
         return `
           <tr>
-            <td><strong>${escapeHtml(h.id)}</strong></td>
-            <td><input class="inline-input" style="width:108px;" value="${escapeHtml(h.dates)}" onchange="updateHotel(${idx}, 'dates', this.value)" /></td>
-            <td><input type="number" class="inline-input" style="width:54px; text-align:center;" value="${h.nights}" onchange="updateHotel(${idx}, 'nights', Number(this.value))" /></td>
-            <td><strong>${escapeHtml(h.city)}</strong></td>
-            <td><textarea class="inline-input" rows="2" onchange="updateHotel(${idx}, 'name', this.value)">${escapeHtml(h.name)}</textarea></td>
-            <td>${escapeHtml(h.room)}</td>
-            <td>${escapeHtml(h.breakfast)}</td>
+            <td><strong>${escapeHtml(h.id)}</strong><input type="number" class="inline-input" value="${h.nights}" onchange="updateHotel(${idx}, 'nights', Number(this.value))" /></td>
+            <td><input class="inline-input" value="${escapeHtml(h.dates)}" onchange="updateHotel(${idx}, 'dates', this.value)" /><strong>${escapeHtml(h.city)}</strong></td>
+            <td><input class="inline-input" value="${escapeHtml(h.name)}" onchange="updateHotel(${idx}, 'name', this.value)" /><span>${escapeHtml(h.room)}・${escapeHtml(h.breakfast)}</span></td>
             <td><span class="status-badge ${statusClass}">${escapeHtml(h.statusText)}</span></td>
-            <td>
-              <select class="inline-input" style="width:72px;" onchange="updateHotel(${idx}, 'currency', this.value)">
-                <option value="EUR" ${h.currency==='EUR'?'selected':''}>EUR</option>
-                <option value="JPY" ${h.currency==='JPY'?'selected':''}>JPY</option>
-                <option value="TWD" ${h.currency==='TWD'?'selected':''}>TWD</option>
-              </select>
-            </td>
-            <td style="text-align:right;">
-              <input type="number" class="inline-input num-input" value="${h.amount}" onchange="updateHotel(${idx}, 'amount', Number(this.value))" />
-            </td>
-            <td style="text-align:right; font-weight:700;">NT$ ${formatNum(twd)}</td>
-            <td style="text-align:right; color:var(--text-muted);">NT$ ${formatNum(twd / 6)}</td>
+            <td><select class="inline-input" onchange="updateHotel(${idx}, 'currency', this.value)">${['EUR','JPY','TWD'].map(c => `<option value="${c}" ${h.currency===c?'selected':''}>${c}</option>`).join('')}</select><input type="number" class="inline-input num-input" value="${h.amount}" onchange="updateHotel(${idx}, 'amount', Number(this.value))" /></td>
+            <td style="text-align:right;"><strong>NT$ ${formatNum(twd)}</strong><span style="color:var(--text-muted);">NT$ ${formatNum(twd / 6)}</span></td>
           </tr>
         `;
       }).join('');
 
       document.getElementById('hotelsFoot').innerHTML = `
         <tr style="background:#F4F1EA; font-weight:800;">
-          <td colspan="10" style="text-align:right;">住宿總計 (13晚飯店 + 1晚臥鋪火車)：</td>
-          <td style="text-align:right; color:var(--navy);">NT$ ${formatNum(totalTWD)}</td>
-          <td style="text-align:right; color:var(--terracotta);">NT$ ${formatNum(totalTWD / 6)} /人</td>
+          <td colspan="5" style="text-align:right;">住宿總計 (13晚飯店 + 1晚臥鋪火車)：</td>
+          <td style="text-align:right;"><span style="color:var(--navy);">NT$ ${formatNum(totalTWD)}</span><span style="color:var(--terracotta);">NT$ ${formatNum(totalTWD / 6)} /人</span></td>
         </tr>
       `;
     }
