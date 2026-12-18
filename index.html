@@ -2544,5 +2544,71 @@
 
     window.addEventListener('DOMContentLoaded', initRender);
   </script>
+<div class="no-print" style="max-width:1280px;margin:16px auto;padding:12px;border:1px solid #CBD5E1;border-radius:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:0.85rem;">
+  <strong>☁️ 雲端同步</strong>
+  <input id="syncUrl" placeholder="Apps Script 網址（結尾 /exec）" style="flex:2;min-width:200px;padding:6px;">
+  <input id="syncKey" type="password" placeholder="通關密語" style="flex:1;min-width:120px;padding:6px;">
+  <button class="btn btn-secondary btn-sm" id="syncUp">⬆️ 上傳</button>
+  <button class="btn btn-secondary btn-sm" id="syncDown">⬇️ 下載</button>
+  <span id="syncMsg">尚未設定</span>
+</div>
+<script id="cloudSync">
+(() => {
+  const $ = id => document.getElementById(id);
+  const P = STORAGE_KEY + '_sync_';
+  const get = k => { try { return localStorage.getItem(P + k) || ''; } catch (e) { return ''; } };
+  const set = (k, v) => { try { localStorage.setItem(P + k, v); } catch (e) {} };
+  const msg = t => { $('syncMsg').textContent = t; };
+  let timer, queue = Promise.resolve();
+  ['Url', 'Key'].forEach(n => {
+    $('sync' + n).value = get(n) || (n === 'Url' ? 'https://script.google.com/macros/s/AKfycbw-wwfgeULyo2L2BNpKTBRNCGSpkDeSwRjxEDpqpB1okAB1i6KTo98sGYWjjeWp71hN/exec' : '');
+    if (n === 'Url' && !get(n)) set(n, $('sync' + n).value);
+    $('sync' + n).onchange = e => { set(n, e.target.value.trim()); set('rev', '0'); start(); };
+  });
+  async function call(body) {
+    const res = await fetch(get('Url'), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...body, key: get('Key') }) });
+    const j = await res.json();
+    if (!j.ok && !j.conflict) throw new Error(j.error);
+    return j;
+  }
+  const run = fn => (queue = queue.then(fn).catch(e => msg('⚠️ 同步失敗：' + e.message)));
+  async function upload(force) {
+    if (!get('Url') || !get('Key')) return msg('請先填網址和通關密語');
+    const j = await call({ action: 'save', data: appData, baseRev: Number(get('rev')), force });
+    if (j.conflict) return msg('⚠️ 雲端有較新的資料：按「下載」取得，或按「上傳」覆蓋');
+    set('rev', j.rev); set('dirty', ''); msg('✅ 已上傳 ' + new Date().toLocaleTimeString());
+  }
+  function apply(j) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(j.data));
+    set('rev', j.rev); set('dirty', ''); location.reload();
+  }
+  async function start() {
+    if (!get('Url') || !get('Key')) return;
+    run(async () => {
+      const j = await call({ action: 'load' });
+      if (!j.data) return msg('雲端尚無資料，請按「上傳」');
+      if (j.rev === Number(get('rev'))) return get('dirty') ? upload(false) : msg('✅ 已是最新');
+      if (get('dirty')) return msg('⚠️ 本機與雲端都有修改：請選「上傳」或「下載」');
+      apply(j);
+    });
+  }
+  const original = saveData;
+  saveData = function (notify) {
+    original(notify);
+    set('dirty', '1');
+    clearTimeout(timer);
+    timer = setTimeout(() => { if (get('Url') && get('Key')) run(() => upload(false)); }, 1500);
+  };
+  $('syncUp').onclick = () => run(async () => {
+    if (confirm('用這台裝置的資料覆蓋雲端？')) await upload(true);
+  });
+  $('syncDown').onclick = () => run(async () => {
+    const j = await call({ action: 'load' });
+    if (!j.data) return msg('雲端尚無資料');
+    if (confirm('用雲端資料覆蓋這台裝置？')) apply(j);
+  });
+  window.addEventListener('DOMContentLoaded', start);
+})();
+</script>
 </body>
 </html>
