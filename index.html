@@ -2652,22 +2652,38 @@
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
     return { mime: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.85).split(',')[1] };
   }
+  const say = (t, bad) => { const m = $('rcMsg'); m.textContent = t; m.style.color = bad ? '#DC2626' : ''; if (typeof showToast === 'function') showToast(t); };
+  async function post(body) {
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 90000);
+    let res, txt;
+    try {
+      res = await fetch(cfg('Url'), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: ctl.signal });
+      txt = await res.text();
+    } catch (err) {
+      throw new Error(err.name === 'AbortError' ? '等待逾時（90 秒）' : '無法連線到雲端，請檢查網路與網址');
+    } finally { clearTimeout(to); }
+    let j; try { j = JSON.parse(txt); } catch (e) { throw new Error('雲端回傳的不是資料，通常是新版程式尚未「授權」或「部署新版本」'); }
+    if (!j.ok) throw new Error(j.error === '要求格式錯誤' ? '雲端程式還是舊版，請貼上新版 Code.gs 並部署新版本' : j.error);
+    return j;
+  }
   $('rcFile').onchange = async e => {
-    if (!cfg('Url') || !cfg('Key')) return ($('rcMsg').textContent = '請先在「雲端同步」填網址和通關密語');
-    const files = [...e.target.files]; let n = 0;
+    const files = [...e.target.files]; if (!files.length) return;
+    $('receiptBox').open = true;
+    if (!cfg('Url') || !cfg('Key')) { e.target.value = ''; return say('請先在「雲端同步」填網址和通關密語', true); }
+    let n = 0, okCount = 0;
     for (const f of files) {
-      $('rcMsg').textContent = `處理中 ${++n}/${files.length}：${f.name}`;
+      say(`(${++n}/${files.length}) 壓縮中：${f.name}`);
       try {
         const { mime, data } = await shrink(f);
-        const res = await fetch(cfg('Url'), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'scan', key: cfg('Key'), image: data, mime, name: f.name }) });
-        const j = await res.json();
-        if (!j.ok) throw new Error(j.error);
+        say(`(${n}/${files.length}) 上傳並辨識中，約 10–30 秒：${f.name}`);
+        const j = await post({ action: 'scan', key: cfg('Key'), image: data, mime, name: f.name });
         const i = j.info || {};
         list().push({ date: i.date || '', category: CATS.includes(i.category) ? i.category : '其他', vendor: i.vendor || f.name, currency: i.currency || '', amount: Number(i.amount) || 0, note: i.note || '', fileUrl: j.fileUrl });
-        saveData(false); render();
-        $('rcMsg').textContent = j.ai === 'ok' ? '✅ 已辨識並存檔，請核對欄位' : j.ai === 'off' ? '已存檔（未設定辨識金鑰，請手動填寫）' : '已存檔，辨識失敗：' + j.ai;
-      } catch (err) { $('rcMsg').textContent = '⚠️ ' + f.name + ' 失敗：' + err.message; }
+        saveData(false); render(); okCount++;
+        say(j.ai === 'ok' ? `✅ ${f.name} 已辨識並存檔，請核對下方欄位` : j.ai === 'off' ? `📁 ${f.name} 已存檔，但雲端尚未設定辨識金鑰，請手動填寫` : `📁 ${f.name} 已存檔，辨識失敗：${j.ai}`, j.ai !== 'ok');
+      } catch (err) { say(`⚠️ ${f.name} 失敗：${err.message}`, true); }
     }
+    if (okCount) $('rcBody').lastElementChild && $('rcBody').lastElementChild.scrollIntoView({ block: 'center', behavior: 'smooth' });
     e.target.value = '';
   };
   window.addEventListener('DOMContentLoaded', () => setTimeout(render, 150));
