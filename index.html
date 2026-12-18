@@ -2610,6 +2610,69 @@
   window.addEventListener('DOMContentLoaded', start);
 })();
 </script>
+<details id="receiptBox" class="no-print" style="max-width:1280px;margin:16px auto;padding:12px;border:1px solid #CBD5E1;border-radius:10px;font-size:0.85rem;">
+  <summary><strong>🧾 票據收集（收據、車票、門票）</strong> <span id="rcTotal"></span></summary>
+  <div style="margin:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    <input type="file" id="rcFile" accept="image/*,application/pdf" multiple>
+    <span id="rcMsg">選擇照片或 PDF，會存到雲端硬碟並自動辨識</span>
+  </div>
+  <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;table-layout:fixed;">
+    <thead><tr><th style="width:16%">日期</th><th style="width:12%">類別</th><th style="width:30%">店家 / 路線</th><th style="width:9%">幣別</th><th style="width:13%">金額</th><th style="width:10%">檔案</th><th style="width:10%"></th></tr></thead>
+    <tbody id="rcBody"></tbody>
+  </table></div>
+</details>
+<script id="receipts">
+(() => {
+  const $ = id => document.getElementById(id);
+  const P = STORAGE_KEY + '_sync_';
+  const cfg = k => { try { return localStorage.getItem(P + k) || ''; } catch (e) { return ''; } };
+  const CATS = ['車票', '餐飲', '購物', '住宿', '門票', '其他'];
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const list = () => (appData.receipts = appData.receipts || []);
+  function render() {
+    $('rcBody').innerHTML = list().map((r, i) => `<tr style="border-top:1px solid #E2E8F0;">
+      <td><input type="date" value="${esc(r.date)}" onchange="window.__rc(${i},'date',this.value)" style="width:100%"></td>
+      <td><select onchange="window.__rc(${i},'category',this.value)" style="width:100%">${CATS.map(c => `<option ${c === r.category ? 'selected' : ''}>${c}</option>`).join('')}</select></td>
+      <td><input value="${esc(r.vendor)}" onchange="window.__rc(${i},'vendor',this.value)" style="width:100%"><div style="color:#64748B;font-size:0.75rem;">${esc(r.note)}</div></td>
+      <td><input value="${esc(r.currency)}" onchange="window.__rc(${i},'currency',this.value.toUpperCase())" style="width:100%"></td>
+      <td><input type="number" value="${esc(r.amount)}" onchange="window.__rc(${i},'amount',Number(this.value))" style="width:100%"></td>
+      <td><a href="${esc(r.fileUrl)}" target="_blank" rel="noopener">開啟</a></td>
+      <td><button class="btn btn-secondary btn-sm" onclick="window.__rcDel(${i})">刪除</button></td></tr>`).join('');
+    const sum = {}; list().forEach(r => { sum[r.currency || '?'] = (sum[r.currency || '?'] || 0) + (Number(r.amount) || 0); });
+    $('rcTotal').textContent = list().length ? '｜' + list().length + ' 筆　' + Object.entries(sum).map(([k, v]) => k + ' ' + v.toLocaleString()).join('、') : '';
+  }
+  window.__rc = (i, k, v) => { list()[i][k] = v; saveData(false); render(); };
+  window.__rcDel = i => { if (confirm('刪除這筆紀錄？（雲端硬碟的檔案會保留）')) { list().splice(i, 1); saveData(false); render(); } };
+  const toB64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(f); });
+  async function shrink(f) {
+    if (f.type === 'application/pdf') return { mime: f.type, data: await toB64(f) };
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(f); });
+    const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return { mime: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.85).split(',')[1] };
+  }
+  $('rcFile').onchange = async e => {
+    if (!cfg('Url') || !cfg('Key')) return ($('rcMsg').textContent = '請先在「雲端同步」填網址和通關密語');
+    const files = [...e.target.files]; let n = 0;
+    for (const f of files) {
+      $('rcMsg').textContent = `處理中 ${++n}/${files.length}：${f.name}`;
+      try {
+        const { mime, data } = await shrink(f);
+        const res = await fetch(cfg('Url'), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'scan', key: cfg('Key'), image: data, mime, name: f.name }) });
+        const j = await res.json();
+        if (!j.ok) throw new Error(j.error);
+        const i = j.info || {};
+        list().push({ date: i.date || '', category: CATS.includes(i.category) ? i.category : '其他', vendor: i.vendor || f.name, currency: i.currency || '', amount: Number(i.amount) || 0, note: i.note || '', fileUrl: j.fileUrl });
+        saveData(false); render();
+        $('rcMsg').textContent = j.ai === 'ok' ? '✅ 已辨識並存檔，請核對欄位' : j.ai === 'off' ? '已存檔（未設定辨識金鑰，請手動填寫）' : '已存檔，辨識失敗：' + j.ai;
+      } catch (err) { $('rcMsg').textContent = '⚠️ ' + f.name + ' 失敗：' + err.message; }
+    }
+    e.target.value = '';
+  };
+  window.addEventListener('DOMContentLoaded', () => setTimeout(render, 150));
+})();
+</script>
 <style>.red-edit { color:#DC2626 !important; font-weight:600; }</style>
 <script id="redMarks">
 (() => {
