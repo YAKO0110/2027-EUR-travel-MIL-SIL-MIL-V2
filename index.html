@@ -2610,5 +2610,23 @@
   window.addEventListener('DOMContentLoaded', start);
 })();
 </script>
+<style>.red-edit { color:#DC2626 !important; font-weight:600; }</style>
+<script id="redMarks">
+(() => {
+  const keyOf = el => { const a = el.getAttribute && el.getAttribute('onchange'); const m = a && a.match(/^(update(?:Hotel|Ground|Flight)\(\d+(?:, '\w+')?)/); return m ? m[1] : null; };
+  const reds = () => (appData.meta.red = appData.meta.red || {});
+  const paint = () => document.querySelectorAll('input[onchange],select[onchange]').forEach(el => {
+    const k = keyOf(el); el.classList.toggle('red-edit', !!(k && reds()[k]));
+  });
+  document.addEventListener('change', e => { const k = keyOf(e.target); if (k) { reds()[k] = 1; e.target.classList.add('red-edit'); } }, true);
+  let t; new MutationObserver(() => { clearTimeout(t); t = setTimeout(paint, 50); }).observe(document.body, { childList: true, subtree: true });
+  const bar = document.getElementById('syncMsg');
+  const b = document.createElement('button');
+  b.className = 'btn btn-secondary btn-sm'; b.textContent = '🧹 清除紅字標記';
+  b.onclick = () => { appData.meta.red = {}; saveData(false); paint(); };
+  bar.parentNode.insertBefore(b, bar);
+  window.addEventListener('DOMContentLoaded', () => setTimeout(paint, 100));
+})();
+</script>
 </body>
 </html>
